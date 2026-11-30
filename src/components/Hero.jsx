@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { EASE } from '@/lib/motion'
 import { useUi } from '@/lib/ui'
+import PlanetBackground from '@/components/PlanetBackground'
 
 const chips = [
   {
@@ -42,16 +43,12 @@ export default function Hero() {
   return (
     <section
       id="top"
-      className="relative overflow-hidden pt-24 pb-16 sm:pt-32 sm:pb-20 bg-white dark:bg-neutral-950"
+      className="relative overflow-hidden pt-24 pb-16 sm:pt-32 sm:pb-20 dark"
+      style={{ background: 'radial-gradient(125% 62% at 50% -10%, rgba(4,6,15,.82) 0%, rgba(4,6,15,.28) 44%, transparent 68%), #04060f' }}
     >
-      {/* Cinematic background */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -top-40 left-1/2 h-[640px] w-[980px] -translate-x-1/2 rounded-full bg-gradient-to-br from-neutral-200/70 via-white to-white blur-3xl dark:from-white/5" />
-        <div className="absolute right-[-12%] top-16 h-[420px] w-[420px] rounded-full bg-gradient-to-br from-neutral-100 to-transparent blur-3xl dark:from-white/5" />
-        <div className="absolute left-[-8%] bottom-0 h-[360px] w-[360px] rounded-full bg-gradient-to-tr from-neutral-100 to-transparent blur-3xl dark:from-white/5" />
-      </div>
+      <PlanetBackground fixed={false} />
 
-      <div className="section-shell">
+      <div className="section-shell relative z-10">
         <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
           {/* Copy column */}
           <div className="max-w-2xl">
