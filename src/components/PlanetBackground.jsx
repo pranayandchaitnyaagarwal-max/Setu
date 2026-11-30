@@ -25,10 +25,12 @@ export default function PlanetBackground({ fixed = true }) {
     const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 200)
     camera.position.set(0, 0, 8)
 
-    const ambient = new THREE.AmbientLight(0xffffff, 1.6)
-    const dir = new THREE.DirectionalLight(0xffffff, 0.9)
-    dir.position.set(2, 4, 3)
-    scene.add(ambient, dir)
+    const ambient = new THREE.AmbientLight(0xffffff, 0.6)
+    const dir = new THREE.DirectionalLight(0xffffff, 1.2)
+    dir.position.set(3, 5, 4)
+    const rim = new THREE.DirectionalLight(0x88aaff, 0.6)
+    rim.position.set(-3, 2, -4)
+    scene.add(ambient, dir, rim)
 
     const worldGroup = new THREE.Group()
     scene.add(worldGroup)
