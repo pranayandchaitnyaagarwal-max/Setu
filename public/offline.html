@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Adhikar Setu — Offline</title>
+    <style>
+      body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#fafafa; color:#0a0a0a; display:grid; place-items:center; min-height:100vh; text-align:center; padding:24px; }
+      .card { max-width:380px; }
+      h1 { font-size:1.25rem; margin:0 0 8px; }
+      p { color:#555; font-size:.95rem; line-height:1.5; margin:0 0 16px; }
+      button { background:#0a0a0a; color:#fff; border:0; padding:12px 22px; border-radius:999px; font-weight:600; font-size:.95rem; cursor:pointer; }
+      @media (prefers-color-scheme: dark) { body { background:#0a0a0a; color:#f2f2f2; } p { color:#a3a3a3; } button { background:#fff; color:#0a0a0a; } }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>You're offline</h1>
+      <p>Adhikar Setu needs a connection for most features. Once you're back online you can report grievances, verify your Aadhaar and chat in your community.</p>
+      <button onclick="location.reload()">Try again</button>
+    </div>
+  </body>
+</html>

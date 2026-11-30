@@ -36,3 +36,8 @@ next-env.d.ts
 /prisma/*.db-journal
 .vercel
 .env*
+
+# translation runner
+scripts/translate-cache/
+.env.vercel.local
+

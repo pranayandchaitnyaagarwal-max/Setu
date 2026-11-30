@@ -1,0 +1,23 @@
+{
+  "name": "Adhikar Setu — Welfare Governance. Every Citizen. Every Right.",
+  "short_name": "Adhikar Setu",
+  "description": "Secure, multilingual citizen-first platform for welfare governance — grievances, document verification and scheme access.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0a0a0a",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "614x768",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "64x64",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

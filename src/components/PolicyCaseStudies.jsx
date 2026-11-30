@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   Scale,
@@ -9,76 +10,121 @@ import {
   MapPin,
 } from 'lucide-react'
 import { fadeUp, stagger, EASE } from '@/lib/motion'
+import { useUi } from '@/lib/ui'
+import { _en } from '@/lib/_t_en'
 
 const cases = [
   {
     n: '01',
     icon: Scale,
-    badge: 'Coverage Exclusion',
-    title: 'The 2011 Census Gap',
-    issue:
-      'The National Food Security Act (NFSA) legally caps ration coverage based on Census figures. Because the 2021 Census was postponed, the government has been using 2011 Census data to calculate ration card quotas.',
-    impact:
-      'Economists estimate that over 100 million eligible citizens are currently locked out of subsidized food grains simply because population growth over the past decade isn’t reflected in official quotas.',
-    problem: 'Static 2011 Census quotas exclude ~100M citizens from NFSA food security.',
-    solution:
-      'Dynamic Socioeconomic Registries that automatically update welfare eligibility in real time based on living standards, not decade-old censuses.',
+    badgeKey: 'caseBadge1',
+    titleKey: 'caseTitle1',
+    issueKey: 'caseIssue1',
+    impactKey: 'caseImpact1',
+    problemKey: 'caseProblem1',
+    solutionKey: 'caseSolution1',
   },
   {
     n: '02',
     icon: Fingerprint,
-    badge: 'Authentication Failures',
-    title: 'Manual Labor & Biometric Failures',
-    issue:
-      'In rural states like Jharkhand and Chhattisgarh, elderly citizens and manual laborers — whose fingerprints wear down from physical work — frequently face Point-of-Sale (POS) biometric failures at Fair Price Shops.',
-    impact:
-      'Genuine families were being denied their monthly food rations due to fingerprint scanner misreads or poor rural cellular connectivity.',
-    problem: '10–15% POS failure rate in remote areas due to worn fingerprint ridges or low connectivity.',
-    solution:
-      'Multi-Factor Verification combining Aadhaar OTP, Iris scanning, and offline exception logging.',
+    badgeKey: 'caseBadge2',
+    titleKey: 'caseTitle2',
+    issueKey: 'caseIssue2',
+    impactKey: 'caseImpact2',
+    problemKey: 'caseProblem2',
+    solutionKey: 'caseSolution2',
   },
   {
     n: '03',
     icon: ShieldCheck,
-    badge: 'Leakage Prevention',
-    title: '"Ghost Beneficiaries" & DBT Savings',
-    issue:
-      'In major schemes like PM-KISAN and MGNREGA, funds historically passed through multiple local intermediaries, leading to duplicate accounts, fake identities ("ghost beneficiaries"), and delayed payouts.',
-    impact:
-      'By linking bank accounts to verified IDs through the Public Financial Management System (PFMS), the government eliminated millions of fraudulent accounts, reporting over ₹2.7 Lakh Crore in cumulative fiscal leakages prevented.',
-    problem: 'Intermediary leakages and duplicate beneficiary claims in direct cash transfers.',
-    solution:
-      'Aadhaar-Seeded Direct Benefit Transfer (DBT) pipelines sending funds straight to bank accounts with 0 middleman friction.',
+    badgeKey: 'caseBadge3',
+    titleKey: 'caseTitle3',
+    issueKey: 'caseIssue3',
+    impactKey: 'caseImpact3',
+    problemKey: 'caseProblem3',
+    solutionKey: 'caseSolution3',
   },
   {
     n: '04',
     icon: Bot,
-    badge: 'CPGRAMS 7.0',
-    title: 'AI-Driven Grievance Routing',
-    issue:
-      'The Centralized Public Grievance Redress and Monitoring System (CPGRAMS) used to receive millions of unstructured text complaints per year, causing massive backlogs because humans had to manually read and forward every ticket.',
-    impact:
-      'Integrating AI/ML topic-clustering reduced average grievance resolution time from 32 days down to ~16 days, automatically routing complaints directly to the exact district-level nodal officer.',
-    problem: 'Bottlenecks in public grievance resolution due to manual ticket classification.',
-    solution:
-      'Natural Language Processing (NLP) that auto-translates regional languages and categorizes complaints into instant district action dashboards.',
+    badgeKey: 'caseBadge4',
+    titleKey: 'caseTitle4',
+    issueKey: 'caseIssue4',
+    impactKey: 'caseImpact4',
+    problemKey: 'caseProblem4',
+    solutionKey: 'caseSolution4',
   },
   {
     n: '05',
     icon: MapPin,
-    badge: 'Meghalaya Model',
-    title: 'Social Audits: The Community Model',
-    issue:
-      'Top-down administrative audits often miss local corruption on the ground (e.g., roads marked "built" on paper that don’t exist in reality).',
-    impact:
-      'Meghalaya passed India’s first Social Audit Act, legally requiring public village meetings (Gram Sabhas) where local citizens review government expenditure records line by line against actual physical infrastructure.',
-    problem: 'Disconnect between central government reporting and ground reality.',
-    solution:
-      'Community Social Audit portals where local citizens upload geotagged photos of infrastructure projects to verify public spending.',
+    badgeKey: 'caseBadge5',
+    titleKey: 'caseTitle5',
+    issueKey: 'caseIssue5',
+    impactKey: 'caseImpact5',
+    problemKey: 'caseProblem5',
+    solutionKey: 'caseSolution5',
   },
 ]
 
+const CASE_KEYS = [
+  'caseStudiesBadge',
+  'caseStudiesTitle',
+  'caseStudiesSubtitle',
+  'caseImpactLabel',
+  'caseProblemLabel',
+  'caseSolutionLabel',
+  'caseBadge1', 'caseTitle1', 'caseIssue1', 'caseImpact1', 'caseProblem1', 'caseSolution1',
+  'caseBadge2', 'caseTitle2', 'caseIssue2', 'caseImpact2', 'caseProblem2', 'caseSolution2',
+  'caseBadge3', 'caseTitle3', 'caseIssue3', 'caseImpact3', 'caseProblem3', 'caseSolution3',
+  'caseBadge4', 'caseTitle4', 'caseIssue4', 'caseImpact4', 'caseProblem4', 'caseSolution4',
+  'caseBadge5', 'caseTitle5', 'caseIssue5', 'caseImpact5', 'caseProblem5', 'caseSolution5',
+]
+
 export default function PolicyCaseStudies() {
+  const { u, lang } = useUi()
+  const [extra, setExtra] = useState({})
+
+  useEffect(() => {
+    if (lang === 'en') {
+      setExtra({})
+      return
+    }
+    let active = true
+    const cacheKey = `setu-case-${lang}`
+    try {
+      const cached = localStorage.getItem(cacheKey)
+      if (cached) {
+        setExtra(JSON.parse(cached))
+        return
+      }
+    } catch {}
+
+    const sources = CASE_KEYS.map((k) => _en[k] || '')
+    fetch('/api/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ texts: sources, tgt: lang }),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!active || !Array.isArray(d.translations)) return
+        const map = {}
+        CASE_KEYS.forEach((k, i) => {
+          map[k] = d.translations[i] || _en[k] || ''
+        })
+        setExtra(map)
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(map))
+        } catch {}
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [lang])
+
+  const tr = (key) => extra[key] || u(key)
+
   return (
     <section
       id="case-studies"
@@ -93,26 +139,26 @@ export default function PolicyCaseStudies() {
           className="mx-auto max-w-3xl text-center"
         >
           <motion.div variants={fadeUp}>
-            <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-neutral-400">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-neutral-950 dark:bg-white" />
-              Real Policy, In Action
-            </span>
-          </motion.div>
-          <motion.h2
-            variants={fadeUp}
-            className="text-balance mt-5 text-4xl font-bold leading-tight tracking-tightest sm:text-5xl lg:text-6xl dark:text-white"
-          >
-            From Paper Promises to Ground Reality
-          </motion.h2>
-          <motion.p
-            variants={fadeUp}
-            className="text-balance mx-auto mt-5 max-w-xl text-base leading-relaxed text-neutral-500 sm:text-lg dark:text-neutral-400"
-          >
-            Five reforms where precision governance already moved the needle — and where dynamic registries, Aadhaar verification, and community oversight close the last mile.
-          </motion.p>
+              <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-neutral-400">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-neutral-950 dark:bg-white" />
+                {tr('caseStudiesBadge')}
+              </span>
+            </motion.div>
+            <motion.h2
+              variants={fadeUp}
+              className="text-balance mt-5 text-4xl font-bold leading-tight tracking-tightest sm:text-5xl lg:text-6xl dark:text-white"
+            >
+              {tr('caseStudiesTitle')}
+            </motion.h2>
+            <motion.p
+              variants={fadeUp}
+              className="text-balance mx-auto mt-5 max-w-xl text-base leading-relaxed text-neutral-500 sm:text-lg dark:text-neutral-400"
+            >
+              {tr('caseStudiesSubtitle')}
+            </motion.p>
         </motion.div>
 
-        <div className="mt-16 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="mt-14 grid grid-cols-1 gap-5 lg:grid-cols-2">
           {cases.map((c, i) => {
             const Icon = c.icon
             return (
@@ -122,14 +168,14 @@ export default function PolicyCaseStudies() {
                 initial="hidden"
                 whileInView="show"
                 viewport={{ once: true, amount: 0.2 }}
-                className="relative flex flex-col rounded-[2rem] border border-neutral-100 bg-neutral-50 p-7 shadow-card dark:border-white/10 dark:bg-white/5 sm:p-8"
+                className="relative flex flex-col rounded-[2rem] border border-neutral-100 bg-neutral-50 p-8 shadow-card dark:border-white/10 dark:bg-white/5 sm:p-10"
               >
                 <div className="flex items-center gap-3">
                   <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-neutral-950 text-white dark:bg-white dark:text-neutral-950">
                     <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
                   </div>
                   <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-                    {c.badge}
+                    {tr(c.badgeKey)}
                   </span>
                   <span className="ml-auto font-mono text-sm font-semibold text-neutral-300 dark:text-neutral-600">
                     {c.n}
@@ -137,29 +183,29 @@ export default function PolicyCaseStudies() {
                 </div>
 
                 <h3 className="mt-5 text-2xl font-bold tracking-tight sm:text-3xl dark:text-white">
-                  {c.title}
+                  {tr(c.titleKey)}
                 </h3>
                 <p className="mt-3 text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-300">
-                  {c.issue}
+                  {tr(c.issueKey)}
                 </p>
                 <p className="mt-3 text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-300">
-                  <span className="font-semibold text-neutral-900 dark:text-white">Impact: </span>
-                  {c.impact}
+                  <span className="font-semibold text-neutral-900 dark:text-white">{tr('caseImpactLabel')}</span>
+                  {tr(c.impactKey)}
                 </p>
 
-                <dl className="mt-6 space-y-3 border-t border-neutral-100 pt-5 dark:border-white/10">
+                <dl className="mt-5 space-y-3 border-t border-neutral-100 pt-5 dark:border-white/10">
                   <div className="flex gap-3">
                     <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-500/10 text-[11px] font-bold text-red-600">!</span>
                     <div>
-                      <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-red-600/80 dark:text-red-400/80">Problem</dt>
-                      <dd className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">{c.problem}</dd>
+                      <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-red-600/80 dark:text-red-400/80">{tr('caseProblemLabel')}</dt>
+                      <dd className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">{tr(c.problemKey)}</dd>
                     </div>
                   </div>
                   <div className="flex gap-3">
                     <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green-500/10 text-[11px] font-bold text-green-600">✓</span>
                     <div>
-                      <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-green-600/80 dark:text-green-400/80">Solution</dt>
-                      <dd className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">{c.solution}</dd>
+                      <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-green-600/80 dark:text-green-400/80">{tr('caseSolutionLabel')}</dt>
+                      <dd className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">{tr(c.solutionKey)}</dd>
                     </div>
                   </div>
                 </dl>

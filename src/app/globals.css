@@ -4,6 +4,11 @@
 
 html {
   scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
 }
 
 body {
@@ -12,6 +17,7 @@ body {
     'Helvetica Neue', Segoe UI, Arial, sans-serif;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 ::selection {
@@ -58,4 +64,83 @@ body {
   .section-shell {
     @apply mx-auto max-w-content px-6;
   }
+}
+
+/* The brand font (Inter) has no Indic glyphs, so Hindi, Marathi, Bengali, Tamil, etc.
+   fall back to system fonts. The tight tracking/leading used on headings then squashes
+   those scripts, making glyphs and lines overlap. Relax them for non-Latin languages. */
+.font-indic .tracking-tightest,
+.font-indic .tracking-tight,
+.font-indic .leading-tight,
+.font-indic .leading-\[1\.02\] {
+  letter-spacing: normal !important;
+  line-height: 1.35 !important;
+}
+
+/* The brand font (Inter) has no Indic glyphs, so Hindi, Marathi, Bengali, Tamil, etc.
+   fall back to system fonts whose metrics don't survive the brand's tight tracking and
+   can overlap glyphs/lines. Load proper Noto Sans fonts per script (Inter stays first so
+   Latin text is unaffected) and relax spacing for non-Latin languages. */
+html:lang(hi),
+html:lang(mr),
+html:lang(ne),
+html:lang(sa),
+html:lang(kok),
+html:lang(mai),
+html:lang(doi),
+html:lang(brx),
+html:lang(sat) {
+  font-family: 'Inter', 'Noto Sans Devanagari', 'Mangal', 'Nirmala UI', sans-serif;
+}
+html:lang(bn),
+html:lang(as),
+html:lang(mni) {
+  font-family: 'Inter', 'Noto Sans Bengali', 'Nirmala UI', sans-serif;
+}
+html:lang(ta) {
+  font-family: 'Inter', 'Noto Sans Tamil', 'Nirmala UI', sans-serif;
+}
+html:lang(te) {
+  font-family: 'Inter', 'Noto Sans Telugu', 'Nirmala UI', sans-serif;
+}
+html:lang(kn) {
+  font-family: 'Inter', 'Noto Sans Kannada', 'Nirmala UI', sans-serif;
+}
+html:lang(ml) {
+  font-family: 'Inter', 'Noto Sans Malayalam', 'Nirmala UI', sans-serif;
+}
+html:lang(gu) {
+  font-family: 'Inter', 'Noto Sans Gujarati', 'Nirmala UI', sans-serif;
+}
+html:lang(pa) {
+  font-family: 'Inter', 'Noto Sans Gurmukhi', 'Nirmala UI', sans-serif;
+}
+html:lang(or) {
+  font-family: 'Inter', 'Noto Sans Oriya', 'Nirmala UI', sans-serif;
+}
+html:lang(ur),
+html:lang(sd),
+html:lang(ks) {
+  font-family: 'Inter', 'Noto Sans Arabic', 'Nirmala UI', sans-serif;
+}
+
+/* 50-language expansion (new dialects / regional scripts) */
+html:lang(hne), html:lang(bgc), html:lang(mwr), html:lang(raj),
+html:lang(mag), html:lang(anp), html:lang(bns), html:lang(sck),
+html:lang(kfy), html:lang(gbm), html:lang(kru), html:lang(gon),
+html:lang(bhb), html:lang(hoc), html:lang(unr), html:lang(the),
+html:lang(bho), html:lang(awa) {
+  font-family: 'Inter', 'Noto Sans Devanagari', 'Mangal', 'Nirmala UI', sans-serif;
+}
+html:lang(spv), html:lang(kui) {
+  font-family: 'Inter', 'Noto Sans Oriya', 'Nirmala UI', sans-serif;
+}
+html:lang(tcy), html:lang(kfa) {
+  font-family: 'Inter', 'Noto Sans Kannada', 'Nirmala UI', sans-serif;
+}
+html:lang(kfr) {
+  font-family: 'Inter', 'Noto Sans Gujarati', 'Nirmala UI', sans-serif;
+}
+html:lang(lad) {
+  font-family: 'Inter', 'Noto Sans Tibetan', 'Nirmala UI', sans-serif;
 }

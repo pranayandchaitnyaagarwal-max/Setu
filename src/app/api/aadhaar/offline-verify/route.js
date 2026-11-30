@@ -1,15 +1,16 @@
 import { NextResponse } from 'next/server'
+import { getSessionIdentity } from '@/lib/session'
+import { enforceRateLimit } from '@/lib/rateLimit'
 
 export const dynamic = 'force-dynamic'
 
-export async function POST(req) {
-  const { getSession, updateSession } = await import('@/lib/session')
+const XML_MAX_BYTES = 4_000_000 // real offline e-KYC files are only a few KB
 
-  let session = null
-  try {
-    session = await getSession()
-  } catch { }
-  if (!session?.user?.email) {
+export async function POST(req) {
+  const limited = enforceRateLimit(req, { key: 'aadhaar-offline-verify', limit: 6, windowMs: 60_000 })
+  if (limited) return limited
+  const identity = await getSessionIdentity()
+  if (!identity?.email) {
     return NextResponse.json({ error: 'Unauthorized. Please sign in first.' }, { status: 401 })
   }
 
@@ -24,6 +25,11 @@ export async function POST(req) {
   if (!xml) {
     return NextResponse.json({ error: 'Please upload your Offline e-KYC XML file.' }, { status: 400 })
   }
+  // Real Aadhaar XML files are a few KB. Reject oversized payloads before the
+  // XML/DSig parsers touch them (memory DoS guard).
+  if (Buffer.byteLength(xml, 'utf8') > XML_MAX_BYTES) {
+    return NextResponse.json({ error: 'That file is too large to be an Offline e-KYC XML.' }, { status: 413 })
+  }
 
   const { verifyOfflineAadhaar } = await import('@/lib/offlineAadhaar')
   const result = verifyOfflineAadhaar(xml)
@@ -37,14 +43,14 @@ export async function POST(req) {
 
   // Step: confirm the document actually belongs to this signed-in citizen.
   const { compareNames } = await import('@/lib/verifyName')
-  const { score, match } = compareNames(result.name, session.user.name)
+  const { score, match } = compareNames(result.name, identity.name)
 
   const payload = {
     success: true,
     verified: match,
     signedByUidai: true,
     ekycName: result.name,
-    accountName: session.user.name,
+    accountName: identity.name,
     score,
     maskedAadhaar: result.maskedAadhaar,
     dob: result.dob,
@@ -62,19 +68,18 @@ export async function POST(req) {
       const p = getPrisma()
       if (p) {
         await p.user.upsert({
-          where: { email: session.user.email },
+          where: { email: identity.email },
           update: { isAadhaarVerified: true, aadhaarLastFour: result.maskedAadhaar.slice(-4) },
           create: {
-            email: session.user.email,
-            name: session.user.name || 'Citizen User',
-            image: session.user.image || null,
+            email: identity.email,
+            name: identity.name || 'Citizen User',
+            image: null,
             isAadhaarVerified: true,
             aadhaarLastFour: result.maskedAadhaar.slice(-4),
           },
         })
       }
     } catch { }
-    await updateSession({ isAadhaarVerified: true, aadhaarLastFour: result.maskedAadhaar.slice(-4) })
   }
 
   return NextResponse.json(payload)

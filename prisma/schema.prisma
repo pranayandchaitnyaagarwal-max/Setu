@@ -14,8 +14,18 @@ model User {
   image             String?
   isAadhaarVerified Boolean     @default(false)
   aadhaarLastFour   String?
+  passwordHash      String?
+  strikeCount       Int         @default(0)
+  banned            Boolean     @default(false)
   grievances        Grievance[]
   createdAt         DateTime    @default(now())
+}
+
+model UserStrike {
+  id        String   @id @default(cuid())
+  userId    String
+  reason    String
+  createdAt DateTime @default(now())
 }
 
 model Grievance {
@@ -29,6 +39,8 @@ model Grievance {
   state      String
   lat        String?
   lng        String?
+  attachment String?
+  location   String?
   status     String   @default("Pending")
   resolution String?
   userId     String?
@@ -44,5 +56,107 @@ model Official {
   position  String
   district  String
   state     String
+  createdAt DateTime @default(now())
+}
+
+model CommunityMessage {
+  id         String   @id @default(cuid())
+  category   String
+  name       String
+  message    String
+  attachment String?
+  userId     String?
+  hiddenFor  String?
+  createdAt  DateTime @default(now())
+
+  @@index([category])
+  @@index([category, createdAt])
+}
+
+model ChatBan {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  offenseCount Int       @default(0)
+  bannedUntil DateTime?
+  reason      String?
+  updatedAt   DateTime  @default(now())
+}
+
+model ChatReport {
+  id         String   @id @default(cuid())
+  reporterId String
+  targetId   String
+  messageId  String?
+  reason     String
+  createdAt  DateTime @default(now())
+}
+
+model CommunityGroup {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  createdBy   String?
+  createdById String?
+  members     String?
+  createdAt   DateTime @default(now())
+}
+
+model ChatName {
+  userId    String   @id
+  name      String
+  updatedAt DateTime @default(now())
+}
+
+model UploadChunk {
+  id        String   @id @default(cuid())
+  uploadId  String
+  idx       Int
+  data      String
+  createdAt DateTime @default(now())
+
+  @@index([uploadId])
+}
+
+model ChatAttachment {
+  id        String   @id @default(cuid())
+  userId    String
+  data      String
+  mime      String
+  name      String?
+  size      Int
+  createdAt DateTime @default(now())
+}
+
+model Presence {
+  id         String    @id @default(cuid())
+  category   String
+  userId     String?
+  name       String
+  lastSeenAt DateTime  @default(now())
+  typingUntil DateTime?
+  updatedAt  DateTime  @default(now())
+
+  @@index([category])
+}
+
+model MessageReaction {
+  id        String   @id @default(cuid())
+  category  String
+  messageId String
+  emoji     String
+  userId    String?
+  name      String
+  createdAt DateTime @default(now())
+
+  @@index([category, messageId])
+}
+
+model Feedback {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?
+  category  String?
+  rating    Int?
+  message   String
   createdAt DateTime @default(now())
 }

@@ -12,17 +12,88 @@ import {
 } from 'lucide-react'
 import { EASE } from '@/lib/motion'
 import { useUi } from '@/lib/ui'
+import { useRt } from '@/lib/rt'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
-import { SEED_GRIEVANCES } from '@/lib/grievances'
+
 import { INDIAN_STATES, DISTRICTS_BY_STATE } from '@/lib/india'
 import { analyzeOfficialEmail } from '@/lib/identity'
 
-const ADMIN_PASSWORD = 'SETU-ADMIN-2026'
+function BrandBar() {
+  const tr = useRt()
+  return (
+    <div className="sticky top-0 z-20 border-b border-neutral-200/70 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-neutral-950/80">
+      <div className="section-shell flex h-16 items-center justify-between">
+        <Link href="/" className="flex items-center gap-2">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-950 text-sm font-bold text-white dark:bg-white dark:text-neutral-950">AS</span>
+          <span className="text-sm font-semibold tracking-tight">{tr('Adhikar Setu')}</span>
+        </Link>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-400">Oversight Portal</span>
+      </div>
+    </div>
+  )
+}
+
+function PasswordGate({ onSuccess }) {
+  const [pw, setPw] = useState('')
+  const [err, setErr] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const { u } = useUi()
+  const submit = async (e) => {
+    e.preventDefault()
+    setErr(false)
+    setBusy(true)
+    try {
+      const res = await fetch('/api/admin/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pw }),
+      })
+      if (res.ok) {
+        onSuccess(pw)
+      } else {
+        setErr(true)
+      }
+    } catch {
+      setErr(true)
+    }
+    setBusy(false)
+  }
+  return (
+    <div className="mx-auto mt-16 max-w-md">
+      <Card className="border-neutral-100 shadow-card dark:border-white/10">
+        <CardContent className="p-8">
+          <div className="mb-6 flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-neutral-950 text-white dark:bg-white dark:text-neutral-950"><Lock size={18} aria-hidden="true" /></div>
+            <div>
+              <h1 className="text-lg font-semibold tracking-tight">{u('adminAccess')}</h1>
+              <p className="text-sm text-neutral-500 dark:text-neutral-400">{u('adminOversightPortal')}</p>
+            </div>
+          </div>
+          <form onSubmit={submit}>
+            <Label htmlFor="admin-pw">{u('adminAccessPassword')}</Label>
+            <Input
+              id="admin-pw"
+              type="password"
+              autoComplete="off"
+              placeholder="••••••••••••"
+              value={pw}
+              onChange={(e) => { setPw(e.target.value); setErr(false) }}
+              className={err ? 'border-red-400 dark:border-red-500/50' : ''}
+            />
+            {err && <p className="mt-2 text-xs font-medium text-red-600 dark:text-red-400">{u('adminIncorrect')}</p>}
+            <Button type="submit" size="lg" className="mt-4 w-full" disabled={busy}>{busy ? 'Verifying…' : u('adminEnterPortal')}</Button>
+          </form>
+            <p className="mt-4 text-center text-[11px] text-neutral-400">{u('adminDemoPassword')} <span className="font-mono">ADMIN</span></p>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
 
 const POSITIONS = [
   'District Magistrate',
@@ -43,48 +114,6 @@ const STATUS_COLORS = {
   'Under Review': '#f59e0b',
   Pending: '#3b82f6',
   Rejected: '#ef4444',
-}
-
-function PasswordGate({ onSuccess }) {
-  const [pw, setPw] = useState('')
-  const [err, setErr] = useState(false)
-  const { u } = useUi()
-  return (
-    <div className="mx-auto mt-24 max-w-md">
-      <Card className="border-neutral-100 shadow-card dark:border-white/10">
-        <CardContent className="p-8">
-          <div className="mb-6 flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-neutral-950 text-white dark:bg-white dark:text-neutral-950"><Lock size={18} aria-hidden="true" /></div>
-            <div>
-              <h1 className="text-lg font-semibold tracking-tight">{u('adminAccess')}</h1>
-              <p className="text-sm text-neutral-500 dark:text-neutral-400">{u('adminOversightPortal')}</p>
-            </div>
-          </div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (pw === ADMIN_PASSWORD) onSuccess()
-              else setErr(true)
-            }}
-          >
-            <Label htmlFor="admin-pw">{u('adminAccessPassword')}</Label>
-            <Input
-              id="admin-pw"
-              type="password"
-              autoComplete="off"
-              placeholder="••••••••••••"
-              value={pw}
-              onChange={(e) => { setPw(e.target.value); setErr(false) }}
-              className={err ? 'border-red-400 dark:border-red-500/50' : ''}
-            />
-            {err && <p className="mt-2 text-xs font-medium text-red-600 dark:text-red-400">{u('adminIncorrect')}</p>}
-            <Button type="submit" size="lg" className="mt-4 w-full">{u('adminEnterPortal')}</Button>
-          </form>
-            <p className="mt-4 text-center text-[11px] text-neutral-400">{u('adminDemoPassword')} <span className="font-mono">SETU-ADMIN-2026</span></p>
-        </CardContent>
-      </Card>
-    </div>
-  )
 }
 
 function RegistrationForm({ onComplete }) {
@@ -110,7 +139,7 @@ function RegistrationForm({ onComplete }) {
     onComplete({ ...form, phone: form.phone.replace(/\D/g, '').slice(0, 10) })
   }
   return (
-    <div className="mx-auto mt-20 max-w-xl">
+    <div className="mx-auto mt-16 max-w-xl">
       <Card className="border-neutral-100 shadow-card dark:border-white/10">
         <CardHeader>
           <CardTitle>{u('adminRegistration')}</CardTitle>
@@ -282,10 +311,19 @@ function AiSummary({ grievances }) {
   )
 }
 
-function Dashboard({ official }) {
+function Dashboard({ official, adminToken }) {
   const scoped = ['District Magistrate', 'Block Development Officer', 'Panchayat Secretary'].includes(official.position)
   const [district, setDistrict] = useState(scoped ? official.district : 'All')
-  const [grievances, setGrievances] = useState(SEED_GRIEVANCES)
+  const [grievances, setGrievances] = useState([])
+  const [saving, setSaving] = useState(null)
+  const [toast, setToast] = useState('')
+
+  const load = () => {
+    fetch('/api/grievances')
+      .then((r) => r.json())
+      .then((d) => { if (d.grievances) setGrievances(d.grievances) })
+      .catch(() => {})
+  }
 
   useEffect(() => {
     let active = true
@@ -297,7 +335,34 @@ function Dashboard({ official }) {
   }, [])
 
   const { u } = useUi()
+  const realDistricts = [...new Set(grievances.map((g) => g.district).filter(Boolean))].sort()
+  const districts = realDistricts.length ? realDistricts : DISTRICTS
   const visible = district === 'All' ? grievances : grievances.filter((g) => g.district === district)
+
+  const updateStatus = async (g, nextStatus) => {
+    setSaving(g.trackingId)
+    setToast('')
+    try {
+      const res = await fetch('/api/grievances', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': adminToken || '' },
+        body: JSON.stringify({ trackingId: g.trackingId, status: nextStatus }),
+      })
+      const data = await res.json()
+      if (res.ok && data.ok) {
+        setGrievances((prev) => prev.map((x) => (x.trackingId === g.trackingId ? { ...x, status: nextStatus, resolution: data.grievance?.resolution ?? x.resolution } : x)))
+        setToast(`${g.trackingId} → ${nextStatus}`)
+        setTimeout(() => setToast(''), 2500)
+      } else {
+        setToast(data.error || 'Update failed')
+        setTimeout(() => setToast(''), 3500)
+      }
+    } catch {
+      setToast('Update failed')
+      setTimeout(() => setToast(''), 3500)
+    }
+    setSaving(null)
+  }
 
   const statusData = ['Resolved', 'Under Review', 'Pending', 'Rejected'].map((s) => ({
     label: s,
@@ -306,46 +371,48 @@ function Dashboard({ official }) {
   }))
   const catData = CATEGORIES.map((c) => ({ label: c, value: visible.filter((g) => g.category === c).length }))
 
-  const districtCounts = DISTRICTS.map((d) => ({
+  const districtCounts = districts.map((d) => ({
     district: d,
     total: grievances.filter((g) => g.district === d).length,
     open: grievances.filter((g) => g.district === d && g.status !== 'Resolved').length,
   }))
 
   return (
-    <div className="mx-auto mt-24 max-w-content px-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-            <LayoutDashboard size={14} aria-hidden="true" /> {u('adminOversightDashboard')}
-          </div>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{u('adminGrievanceIntelligence')}</h1>
-          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-            {official.name} · {official.position} · {official.district}, {official.state}
-          </p>
-          <div className="mt-2">
-            <Badge variant={analyzeOfficialEmail(official.email).isReal ? 'success' : 'secondary'}>
-              {analyzeOfficialEmail(official.email).isReal ? 'Government ID Verified' : official.email}
-            </Badge>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          {!scoped && (
-            <div className="flex items-center gap-2">
-              <MapPin size={15} className="text-neutral-400" aria-hidden="true" />
-              <Select value={district} onChange={(e) => setDistrict(e.target.value)} className="h-9 w-auto py-1 text-sm">
-                <option value="All">{u('adminAllDistricts')}</option>
-                {DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
-              </Select>
+      <div className="mx-auto mt-10 max-w-content px-6">
+        <Card className="overflow-hidden border-neutral-100 shadow-card dark:border-white/10">
+          <div className="bg-gradient-to-br from-neutral-950 to-neutral-800 p-6 text-white dark:from-white dark:to-neutral-200 dark:text-neutral-950 sm:p-8">
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/60 dark:text-neutral-950/60">
+              <LayoutDashboard size={14} aria-hidden="true" /> {u('adminOversightDashboard')}
             </div>
-          )}
-          <Link href="/">
-            <Button variant="ghost" size="sm"><ArrowLeft size={15} className="mr-1.5" aria-hidden="true" /> {u('adminExit')}</Button>
-          </Link>
-        </div>
-      </div>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{u('adminGrievanceIntelligence')}</h1>
+            <p className="mt-1 text-sm text-white/70 dark:text-neutral-950/70">
+              {official.name} · {official.position} · {official.district}, {official.state}
+            </p>
+            <div className="mt-3">
+              <Badge variant={analyzeOfficialEmail(official.email).isReal ? 'success' : 'secondary'}>
+                {analyzeOfficialEmail(official.email).isReal ? 'Government ID Verified' : official.email}
+              </Badge>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-white px-6 py-3 dark:bg-neutral-900">
+            <div className="flex items-center gap-2">
+              {!scoped && (
+                <>
+                  <MapPin size={15} className="text-neutral-400" aria-hidden="true" />
+                  <Select value={district} onChange={(e) => setDistrict(e.target.value)} className="h-9 w-auto py-1 text-sm">
+                    <option value="All">{u('adminAllDistricts')}</option>
+                    {districts.map((d) => <option key={d} value={d}>{d}</option>)}
+                  </Select>
+                </>
+              )}
+            </div>
+            <Link href="/">
+              <Button variant="ghost" size="sm"><ArrowLeft size={15} className="mr-1.5" aria-hidden="true" /> {u('adminExit')}</Button>
+            </Link>
+          </div>
+        </Card>
 
-      <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3">
         <Card className="border-neutral-100 shadow-card dark:border-white/10 lg:col-span-1">
           <CardHeader><CardTitle className="text-base">{u('adminStatusDistribution')}</CardTitle></CardHeader>
           <CardContent><DonutChart data={statusData} /></CardContent>
@@ -380,21 +447,39 @@ function Dashboard({ official }) {
       </div>
 
       <h2 className="mt-8 text-lg font-semibold tracking-tight">{u('adminRecentGrievances')}</h2>
+      {toast && (
+        <p className="mt-3 inline-block rounded-full bg-neutral-950 px-4 py-1.5 text-xs font-semibold text-white dark:bg-white dark:text-neutral-950">{toast}</p>
+      )}
       <Card className="mt-4 border-neutral-100 shadow-card dark:border-white/10">
         <CardContent className="p-0">
           <div className="divide-y divide-neutral-100 dark:divide-white/10">
-            {visible.slice(0, 8).map((g) => (
+            {visible.slice(0, 12).map((g) => (
               <div key={g.trackingId} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
                 <span className="font-mono text-xs text-neutral-400">{g.trackingId}</span>
                 <span className="text-sm font-medium">{g.name}</span>
                 <Badge variant="outline" className="text-[11px]">{g.category}</Badge>
                 <span className="text-xs text-neutral-500 dark:text-neutral-400">{g.district}</span>
-                <Badge
-                  variant={g.status === 'Resolved' ? 'success' : g.status === 'Rejected' ? 'destructive' : 'secondary'}
-                  className="ml-auto text-[11px]"
-                >
-                  {g.status}
-                </Badge>
+                <span className="max-w-[260px] truncate text-xs text-neutral-500 dark:text-neutral-400" title={g.issue}>{g.issue}</span>
+                <span className="text-xs text-neutral-400">{g.date}</span>
+                <div className="ml-auto flex items-center gap-2">
+                  <select
+                    disabled={saving === g.trackingId}
+                    value={g.status}
+                    onChange={(e) => updateStatus(g, e.target.value)}
+                    className="h-8 rounded-lg border border-neutral-200 bg-white px-2 py-1 text-xs font-medium text-neutral-700 outline-none disabled:opacity-50 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-200"
+                  >
+                    <option value="Pending">Pending</option>
+                    <option value="Under Review">Under Review</option>
+                    <option value="Resolved">Resolved</option>
+                    <option value="Rejected">Rejected</option>
+                  </select>
+                  <Badge
+                    variant={g.status === 'Resolved' ? 'success' : g.status === 'Rejected' ? 'destructive' : 'secondary'}
+                    className="text-[11px]"
+                  >
+                    {saving === g.trackingId ? 'Saving…' : g.status}
+                  </Badge>
+                </div>
               </div>
             ))}
             {visible.length === 0 && (
@@ -426,12 +511,13 @@ export default function AdminPage() {
 
   return (
     <main className="min-h-screen pb-24">
+      <BrandBar />
       {!authed ? (
-        <PasswordGate onSuccess={() => { sessionStorage.setItem('setu-admin', '1'); setAuthed(true) }} />
+        <PasswordGate onSuccess={(pw) => { sessionStorage.setItem('setu-admin', '1'); sessionStorage.setItem('setu-admintoken', pw); setAuthed(true) }} />
       ) : !official ? (
         <RegistrationForm onComplete={complete} />
       ) : (
-        <Dashboard official={official} />
+        <Dashboard official={official} adminToken={sessionStorage.getItem('setu-admintoken') || 'ADMIN'} />
       )}
     </main>
   )

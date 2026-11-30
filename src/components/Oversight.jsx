@@ -1,30 +1,35 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { BarChart3, Database, FileText, Scale } from 'lucide-react'
+import { BarChart3, Database, FileText, Landmark, LineChart, Scale, ShieldCheck } from 'lucide-react'
 import { fadeUp, stagger, EASE } from '@/lib/motion'
 import { useUi } from '@/lib/ui'
 
 const pillars = [
   {
-    icon: FileText,
+    icon: ShieldCheck,
     titleKey: 'pillarAudit',
     descKey: 'pillarAuditDesc',
+    problem:
+      'Closed-door audits let leakage and ghost beneficiaries slip through unnoticed.',
   },
   {
-    icon: BarChart3,
+    icon: LineChart,
     titleKey: 'pillarMetrics',
     descKey: 'pillarMetricsDesc',
+    problem: 'Without public dashboards, citizens cannot see where money is lost.',
   },
   {
-    icon: Scale,
+    icon: Landmark,
     titleKey: 'pillarBodies',
     descKey: 'pillarBodiesDesc',
+    problem: 'Overlapping agencies deflect accountability for exclusion errors.',
   },
   {
     icon: Database,
     titleKey: 'pillarDatabases',
     descKey: 'pillarDatabasesDesc',
+    problem: 'Siloed, stale records trigger wrongful deletions during de-duplication.',
   },
 ]
 
@@ -96,6 +101,10 @@ export default function Oversight() {
                 </h3>
                 <p className="mt-3 max-w-md text-[15px] leading-relaxed text-neutral-500 dark:text-white/55">
                   {u(p.descKey)}
+                </p>
+                <p className="mt-4 text-[13px] leading-relaxed text-rose-400/80 dark:text-rose-300/80">
+                  <span className="font-semibold">Problem: </span>
+                  {p.problem}
                 </p>
               </div>
             </motion.article>

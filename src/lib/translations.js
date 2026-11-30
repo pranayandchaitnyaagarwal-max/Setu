@@ -1,3 +1,4 @@
+import { grievanceTranslations } from './_g_new'
 export const languageOptions = [
   { code: 'en', label: 'English' },
   { code: 'hi', label: 'हिन्दी' },
@@ -22,6 +23,14 @@ export const languageOptions = [
   { code: 'sat', label: 'ᱥᱟᱱᱛᱟᱲᱤ' },
   { code: 'sd', label: 'سنڌي' },
   { code: 'ur', label: 'اردو' },
+  { code: "bho", label: "भोजपुरी" },
+  { code: "awa", label: "अवधी" },
+  { code: "hne", label: "छत्तीसगढ़ी" },
+  { code: "bgc", label: "हरियाणवी" },
+  { code: "mwr", label: "मारवाड़ी" },
+  { code: "lus", label: "Mizo ṭawng" },
+  { code: "kha", label: "Khasi" },
+  { code: "grt", label: "A·chik" },
 ]
 
 export const issueTypes = [
@@ -677,3 +686,5 @@ export const translations = {
     },
   },
 }
+
+Object.assign(translations, grievanceTranslations)

@@ -1,8 +1,8 @@
 import { getToken } from 'next-auth/jwt'
 import { NextResponse } from 'next/server'
+import { getAuthSecret } from './lib/auth-secret'
 
-const SECRET =
-  process.env.NEXTAUTH_SECRET || 'welfareos-demo-secret-change-in-prod-b8f2c6e4a1d9'
+const SECRET = getAuthSecret()
 
 export async function middleware(req) {
   const token = await getToken({ req, secret: SECRET })

@@ -49,3 +49,37 @@ export const DISTRICTS_BY_STATE = {
   'Lakshadweep': ['Lakshadweep'],
   'Puducherry': ['Karaikal', 'Mahe', 'Puducherry', 'Yanam'],
 }
+
+// Conservative India mainland bounding box used as a FALLBACK check when the
+// reverse-geocode service (authoritative source) is unavailable. Standard
+// India extent: 6.5°N - 35.5°N, 68.1°E - 97.4°E (includes islands).
+const INDIA_BOUNDS = { minLat: 6.0, maxLat: 35.6, minLng: 68.0, maxLng: 97.5 }
+
+// Returns true if a coordinate falls inside the India bounding box.
+// NOTE: this is a coarse fallback; the authoritative "is it really in India?"
+// check uses the reverse-geocode country code (see location helpers in callers).
+export function isPointInIndia(lat, lng) {
+  const la = Number(lat)
+  const ln = Number(lng)
+  if (!Number.isFinite(la) || !Number.isFinite(ln)) return false
+  return (
+    la >= INDIA_BOUNDS.minLat &&
+    la <= INDIA_BOUNDS.maxLat &&
+    ln >= INDIA_BOUNDS.minLng &&
+    ln <= INDIA_BOUNDS.maxLng
+  )
+}
+
+// Copies the two-letter country code from a reverse-geocode response. Returns
+// null when unknown. Callers can treat anything other than "IN" as not-India.
+export function countryCodeFromGeo(data) {
+  if (!data) return null
+  const code = String(data.countryCode || data.country_code || '').toUpperCase()
+  return code || null
+}
+
+// Message shown when a picked/entered location is not inside India.
+export const NOT_IN_INDIA_MSG =
+  'This location is not in India. For now, Adhikar Setu only accepts locations within India.'
+
+

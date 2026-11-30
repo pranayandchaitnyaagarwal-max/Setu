@@ -4,6 +4,21 @@
 
 let nodemailer
 
+// Mailboxes that are guaranteed not to exist (built-in demo citizens use
+// @welfare.gov.in / @adhiksetu.in). Sending to them always bounces with
+// "address not found", so in demo mode we short-circuit delivery and surface
+// the code/flags instead of erroring.
+const DEMO_DOMAINS = ['welfare.gov.in', 'adhiksetu.in', 'adhikar-setu.example', 'example.com', 'test.com', 'localhost']
+
+export function isDemoAddress(email) {
+  const domain = String(email || '').split('@')[1]?.toLowerCase() || ''
+  return DEMO_DOMAINS.some((d) => domain === d || domain.endsWith('.' + d))
+}
+
+export function demoMode() {
+  return process.env.DEMO_MODE === 'true'
+}
+
 export function smsConfigured() {
   return Boolean(
     process.env.TWILIO_ACCOUNT_SID &&
@@ -16,6 +31,33 @@ export function emailConfigured() {
   return Boolean(
     process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS
   )
+}
+
+export function resendConfigured() {
+  return Boolean(process.env.RESEND_API_KEY)
+}
+
+// Preferred email channel: Resend (transactional, delivers broadly) with a
+// transparent fallback when it fails. Returns { ok, channel }.
+export async function sendEmailResend({ to, subject, text, html }) {
+  const key = process.env.RESEND_API_KEY
+  if (!key) return { ok: false, channel: 'none' }
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: process.env.RESEND_FROM || 'Adhikar Setu <onboarding@resend.dev>',
+        to,
+        subject,
+        text,
+        html,
+      }),
+    })
+    return { ok: res.ok, channel: res.ok ? 'resend' : 'failed' }
+  } catch {
+    return { ok: false, channel: 'failed' }
+  }
 }
 
 async function sendSms({ to, body }) {
@@ -68,7 +110,14 @@ export async function sendEmail({ to, subject, text }) {
 // channel is 'sms' | 'email' | 'demo'.
 export async function deliverOtp({ phone, email, otp }) {
   const message =
-    `Your SETU verification OTP is ${otp}. It is valid for 5 minutes. Do not share it with anyone.`
+    `Your Adhikar Setu verification OTP is ${otp}. It is valid for 5 minutes. Do not share it with anyone.`
+
+  // Fictional demo mailboxes have no real inbox (no MX), so real SMTP/Twilio
+  // delivery would always bounce with "address not found". Surface the OTP to
+  // the client so the two-step flow stays fully usable for simulated citizens.
+  if (email && isDemoAddress(email)) {
+    return { delivered: false, channel: 'demo', demo: true }
+  }
 
   if (phone && smsConfigured()) {
     try {
@@ -78,11 +127,20 @@ export async function deliverOtp({ phone, email, otp }) {
       // fall through to email / demo
     }
   }
+  // Resend preferred, SMTP as fallback.
+  if (email && resendConfigured()) {
+    const r = await sendEmailResend({
+      to: email,
+      subject: 'Adhikar Setu OTP Verification',
+      text: message,
+    })
+    if (r.ok) return { delivered: true, channel: 'email' }
+  }
   if (email && emailConfigured()) {
     try {
       await sendEmail({
         to: email,
-        subject: 'SETU OTP Verification',
+        subject: 'Adhikar Setu OTP Verification',
         text: message,
       })
       return { delivered: true, channel: 'email' }

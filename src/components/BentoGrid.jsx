@@ -17,6 +17,8 @@ const tiles = [
     icon: Database,
     titleKey: 'tileDynamicRegistries',
     descKey: 'tileDynamicRegistriesDesc',
+    problem:
+      'Outdated, siloed welfare rolls let duplicate and ghost beneficiaries draw benefits.',
     span: 'sm:col-span-4',
     featured: true,
   },
@@ -24,6 +26,8 @@ const tiles = [
     icon: Fingerprint,
     titleKey: 'tileBiometrics',
     descKey: 'tileBiometricsDesc',
+    problem:
+      'Leaky authentication lets ineligible claimants access entitlements.',
     span: 'sm:col-span-2',
     featured: false,
   },
@@ -31,6 +35,7 @@ const tiles = [
     icon: ArrowDownToLine,
     titleKey: 'tileDbt',
     descKey: 'tileDbtDesc',
+    problem: 'Leakage and delays in transfers erode citizen trust.',
     span: 'sm:col-span-2',
     featured: false,
   },
@@ -38,6 +43,7 @@ const tiles = [
     icon: GraduationCap,
     titleKey: 'tileConditional',
     descKey: 'tileConditionalDesc',
+    problem: 'Dropouts and coverage gaps leave eligible children unsupported.',
     span: 'sm:col-span-2',
     featured: false,
   },
@@ -45,6 +51,7 @@ const tiles = [
     icon: Users,
     titleKey: 'tileAudits',
     descKey: 'tileAuditsDesc',
+    problem: 'Opaque auditing hides waste and weakens accountability.',
     span: 'sm:col-span-2',
     featured: false,
   },
@@ -52,6 +59,7 @@ const tiles = [
     icon: Bot,
     titleKey: 'tileAi',
     descKey: 'tileAiDesc',
+    problem: 'Opaque models risk unfair auto-rejections without recourse.',
     span: 'sm:col-span-6',
     featured: false,
   },
@@ -117,6 +125,10 @@ export default function BentoGrid() {
                 </h3>
                 <p className="mt-3 max-w-md text-[15px] leading-relaxed text-neutral-500 dark:text-neutral-400">
                   {u(tile.descKey)}
+                </p>
+                <p className="mt-4 text-[13px] leading-relaxed text-rose-600/80 dark:text-rose-300/80">
+                  <span className="font-semibold">Problem: </span>
+                  {tile.problem}
                 </p>
               </div>
             </motion.article>

@@ -1,6 +1,6 @@
 'use client'
 
-import { Component, ReactNode } from 'react'
+import { Component } from 'react'
 import { motion } from 'framer-motion'
 import { EASE } from '@/lib/motion'
 import { Button } from '@/components/ui/button'

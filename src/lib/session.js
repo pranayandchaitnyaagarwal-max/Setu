@@ -1,14 +1,19 @@
+// Server-side helper to read the authenticated user id + name from the
+// NextAuth session. Intended for API routes.
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth-options'
+import { authOptions } from './auth-options'
 
-export async function getSession() {
+export async function getSessionIdentity() {
   try {
-    return await getServerSession(authOptions)
-  } catch { return null }
-}
-
-export async function updateSession(data) {
-  // JWT sessions are updated client-side via useSession().update()
-  // once the verify API responds. Returns the payload for parity.
-  return data
+    const session = await getServerSession(authOptions)
+    const id = session?.user?.id
+    if (!id) return null
+    return {
+      id,
+      name: session.user.name || session.user.email?.split('@')[0] || 'User',
+      email: session.user.email || '',
+    }
+  } catch {
+    return null
+  }
 }

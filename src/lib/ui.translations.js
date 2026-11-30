@@ -24,29 +24,38 @@ import { _sa } from './_t_sa'
 import { _sat } from './_t_sat'
 import { _sd } from './_t_sd'
 import { _ur } from './_t_ur'
+import { _grt } from './_t_grt'
+import { _kha } from './_t_kha'
+import { _lus } from './_t_lus'
+import { _mwr } from './_t_mwr'
+import { _bgc } from './_t_bgc'
+import { _hne } from './_t_hne'
+import { _awa } from './_t_awa'
+import { _bho } from './_t_bho'
+import { missingTranslations } from './_t_missing'
 
 export const uiTranslations = {
   en: _en,
-  hi: _hi,
-  mr: _mr,
-  bn: _bn,
-  ta: _ta,
-  te: _te,
-  kn: _kn,
-  ml: _ml,
-  gu: _gu,
-  pa: _pa,
-  as: _as,
-  brx: _brx,
-  doi: _doi,
-  kok: _kok,
-  ks: _ks,
-  mai: _mai,
-  mni: _mni,
-  ne: _ne,
-  or: _or,
-  sa: _sa,
-  sat: _sat,
-  sd: _sd,
-  ur: _ur,
+  hi: { ..._hi, ...missingTranslations.hi },
+  mr: { ..._mr, ...missingTranslations.mr },
+  bn: { ..._bn, ...missingTranslations.bn },
+  ta: { ..._ta, ...missingTranslations.ta },
+  te: { ..._te, ...missingTranslations.te },
+  kn: { ..._kn, ...missingTranslations.kn },
+  ml: { ..._ml, ...missingTranslations.ml },
+  gu: { ..._gu, ...missingTranslations.gu },
+  pa: { ..._pa, ...missingTranslations.pa },
+  as: { ..._as, ...missingTranslations.as },
+  brx: { ..._brx, ...missingTranslations.brx },
+  doi: { ..._doi, ...missingTranslations.doi },
+  kok: { ..._kok, ...missingTranslations.kok },
+  ks: { ..._ks, ...missingTranslations.ks },
+  mai: { ..._mai, ...missingTranslations.mai },
+  mni: { ..._mni, ...missingTranslations.mni },
+  ne: { ..._ne, ...missingTranslations.ne },
+  or: { ..._or, ...missingTranslations.or },
+  sa: { ..._sa, ...missingTranslations.sa },
+  sat: { ..._sat, ...missingTranslations.sat },
+  sd: { ..._sd, ...missingTranslations.sd },
+  ur: { ..._ur, ...missingTranslations.ur },
 }

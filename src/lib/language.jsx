@@ -15,7 +15,11 @@ export function LanguageProvider({ children }) {
   useEffect(() => {
     try {
       const saved = localStorage.getItem('setu-lang')
-      if (saved && translations[saved]) setLangState(saved)
+      if (saved && translations[saved]) {
+        setLangState(saved)
+        document.documentElement.lang = saved
+        document.documentElement.classList.toggle('font-indic', saved !== 'en')
+      }
     } catch { }
   }, [])
 
@@ -24,6 +28,7 @@ export function LanguageProvider({ children }) {
     try {
       localStorage.setItem('setu-lang', next)
       document.documentElement.lang = next
+      document.documentElement.classList.toggle('font-indic', next !== 'en')
     } catch { }
   }
 
