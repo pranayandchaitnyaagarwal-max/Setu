@@ -48,7 +48,7 @@ export default function Hero() {
         className="pointer-events-none absolute inset-0 z-[1] dark:hidden"
         style={{
           background:
-            'radial-gradient(72% 54% at 50% 27%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.74) 38%, rgba(255,255,255,0.3) 64%, rgba(255,255,255,0) 84%)',
+            'radial-gradient(50% 42% at 50% 44%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.84) 52%, rgba(255,255,255,0.62) 70%, rgba(255,255,255,0.26) 86%, rgba(255,255,255,0) 100%), linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.5) 13%, rgba(255,255,255,0) 28%)',
         }}
       />
       <div
@@ -56,7 +56,7 @@ export default function Hero() {
         className="pointer-events-none absolute inset-0 z-[1] hidden dark:block"
         style={{
           background:
-            'radial-gradient(78% 58% at 50% 26%, rgba(10,10,10,0.9) 0%, rgba(10,10,10,0.72) 38%, rgba(10,10,10,0.35) 62%, rgba(10,10,10,0) 82%)',
+            'radial-gradient(44% 37% at 50% 43%, rgba(10,10,10,0.97) 0%, rgba(10,10,10,0.95) 50%, rgba(10,10,10,0.8) 67%, rgba(10,10,10,0.42) 84%, rgba(10,10,10,0) 100%), linear-gradient(180deg, rgba(10,10,10,0.98) 0%, rgba(10,10,10,0.5) 13%, rgba(10,10,10,0) 28%)',
         }}
       />
       <div
@@ -91,7 +91,7 @@ export default function Hero() {
           >
             {u('heroTitle1')}
             <br />
-            <span className="bg-gradient-to-r from-neutral-950 via-neutral-600 to-neutral-400 bg-clip-text text-transparent dark:from-white dark:via-neutral-300 dark:to-neutral-500">
+            <span className="bg-gradient-to-r from-neutral-950 via-neutral-700 to-neutral-500 bg-clip-text text-transparent dark:from-white dark:via-neutral-300 dark:to-neutral-500">
               {u('heroTitle2')}
             </span>
           </motion.h1>

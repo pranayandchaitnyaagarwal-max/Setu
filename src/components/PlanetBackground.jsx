@@ -9,6 +9,7 @@ const ASSET_BASE_URL =
   'https://api.getlayers.ai/storage/v1/object/public/public/assets/ascend-d9857ad1f2'
 const PLANET_GLB = ASSET_BASE_URL + '/planet.glb'
 const PLANET_LIGHTS_GLB = ASSET_BASE_URL + '/planet-lights.glb'
+const PLANET_CLOUDS_PNG = ASSET_BASE_URL + '/planet-clouds.png'
 
 // Day sun (light mode) faces the camera so the visible hemisphere is lit.
 // Night sun (dark mode) sits behind/left so the visible hemisphere falls into
@@ -57,25 +58,29 @@ export default function PlanetBackground({ fixed = true }) {
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.outputEncoding = THREE.sRGBEncoding
+    renderer.toneMapping = THREE.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.0
 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 200)
     camera.position.set(0, 0, 8)
 
-    // Key + fill + rim: far softer than a single harsh light.
-    const ambient = new THREE.AmbientLight(0xffffff, 1.55)
-    const key = new THREE.DirectionalLight(0xfff3e0, 1.05)
-    key.position.set(6, 8, 6)
-    const fill = new THREE.DirectionalLight(0x9fc4ff, 0.55)
-    fill.position.set(-7, 2, 3)
-    const rim = new THREE.DirectionalLight(0x88aaff, 0.7)
-    rim.position.set(-2, 3, -6)
+    // A warm key from the upper right, a cool sky fill and a cool back rim.
+    // Lower ambient keeps the terminator dark so the terrain reads as shape
+    // instead of a flat pastel disc.
+    const ambient = new THREE.AmbientLight(0xffffff, 0.68)
+    const key = new THREE.DirectionalLight(0xfff2dc, 1.28)
+    key.position.set(5.2, 4.2, 6.5)
+    const fill = new THREE.DirectionalLight(0x9fc4ff, 0.3)
+    fill.position.set(-7, 1.5, 2.5)
+    const rim = new THREE.DirectionalLight(0x8ab8ff, 0.62)
+    rim.position.set(-2.5, 2.5, -6)
     scene.add(ambient, key, fill, rim)
 
     const worldGroup = new THREE.Group()
     scene.add(worldGroup)
-    worldGroup.position.set(0, -1.05, 0)
-    worldGroup.scale.setScalar(1.35)
+    worldGroup.position.set(0, -1.55, 0)
+    worldGroup.scale.setScalar(1.28)
 
     const planetGroup = new THREE.Group()
     planetGroup.rotation.z = 0.37
@@ -101,6 +106,49 @@ export default function PlanetBackground({ fixed = true }) {
     glowMesh.position.z = -0.75
     glowMesh.scale.setScalar(1.95 * 2.75)
     worldGroup.add(glowMesh)
+
+    // Fresnel atmosphere: a thin blue shell that catches the sun and fades
+    // into shadow, giving the globe a real edge instead of a flat cut-out.
+    const atmoUniforms = {
+      uColor: { value: hexToVec3('#6fb4ff') },
+      uIntensity: { value: 0.85 },
+      uSunDir: { value: (isDark() ? SUN_NIGHT : SUN_DAY).clone() },
+    }
+    const atmoMat = new THREE.ShaderMaterial({
+      uniforms: atmoUniforms,
+      vertexShader: `
+        varying vec3 vAtmoNormal;
+        varying vec3 vAtmoView;
+        void main() {
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vAtmoNormal = normalize(normalMatrix * normal);
+          vAtmoView = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor;
+        uniform float uIntensity;
+        uniform vec3 uSunDir;
+        varying vec3 vAtmoNormal;
+        varying vec3 vAtmoView;
+        void main() {
+          float fres = pow(1.0 - abs(dot(vAtmoNormal, vAtmoView)), 3.4);
+          float sun = smoothstep(-0.4, 0.5, dot(vAtmoNormal, normalize(uSunDir)));
+          float a = fres * uIntensity * mix(0.12, 1.0, sun);
+          gl_FragColor = vec4(uColor * a, a);
+        }
+      `,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.FrontSide,
+    })
+    const atmoMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(1.95 * 1.018, 96, 96),
+      atmoMat
+    )
+    worldGroup.add(atmoMesh)
 
     const draco = new DRACOLoader()
     draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.5/')
@@ -169,8 +217,8 @@ export default function PlanetBackground({ fixed = true }) {
           rimPower: { value: 2.4 },
           nightBlendTexture: { value: nightTex },
           nightLights: { value: isDark() ? 10 : 2.2 },
-          terrainDepth: { value: 0.12 },
-          terrainShade: { value: 0.5 },
+          terrainDepth: { value: 0.16 },
+          terrainShade: { value: 0.7 },
           oceanGlint: { value: 0.28 },
           oceanDeep: { value: 0.1 },
           oceanFlow: { value: 1.1 },
@@ -243,10 +291,69 @@ gl_FragColor.rgb += glint * waterMask * dayAmt * oceanGlint * vec3(1.0, 0.97, 0.
         planetMesh = mesh
         planetUniforms = uniforms
         planetGroup.add(mesh)
+        // Fade the whole scene in only once the textured globe is on screen.
+        // Before this, the glow and atmosphere alone read as a pale, empty disc.
+        canvas.style.opacity = '1'
       })
-      .catch(() => {
+      .catch((err) => {
         /* WebGL asset failure should never break the page */
+        console.error('Planet load failed', err)
       })
+
+    // Clouds: three translucent shells from the supplied cloud texture. The
+    // layers drift at different speeds and fade out on the night side, so the
+    // globe gains real surface texture without hiding the city lights.
+    const cloudGroup = new THREE.Group()
+    planetGroup.add(cloudGroup)
+    const cloudLayers = []
+    const cloudThemeUniforms = []
+    const CLOUD_SPECS = [
+      { height: 1.012, repeat: 1.0, opacity: 0.72, speed: 0.012, offset: 0.0 },
+    ]
+
+    new THREE.TextureLoader().load(PLANET_CLOUDS_PNG, (loadedTex) => {
+      loadedTex.wrapS = loadedTex.wrapT = THREE.RepeatWrapping
+      loadedTex.anisotropy = renderer.capabilities.getMaxAnisotropy()
+
+      CLOUD_SPECS.forEach((spec) => {
+        const tex = loadedTex.clone()
+        tex.needsUpdate = true
+        tex.encoding = THREE.sRGBEncoding
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+        tex.repeat.set(spec.repeat, spec.repeat)
+
+        const cloudSun = { value: (isDark() ? SUN_NIGHT : SUN_DAY).clone() }
+        const mat = new THREE.MeshStandardMaterial({
+          map: tex,
+          transparent: true,
+          opacity: spec.opacity,
+          alphaTest: 0.07,
+          depthWrite: false,
+          roughness: 1,
+          metalness: 0,
+        })
+        mat.onBeforeCompile = (shader) => {
+          shader.uniforms.uSunDir = cloudSun
+          shader.fragmentShader = 'uniform vec3 uSunDir;\n' + shader.fragmentShader
+          shader.fragmentShader = shader.fragmentShader.replace(
+            '#include <dithering_fragment>',
+            `#include <dithering_fragment>
+            float cloudSunAmount = smoothstep(-0.2, 0.42, dot(normalize(vNormal), normalize(uSunDir)));
+            gl_FragColor.a *= mix(0.12, 1.0, cloudSunAmount);`
+          )
+        }
+
+        const mesh = new THREE.Mesh(
+          new THREE.SphereGeometry(1.95 * spec.height, 96, 96),
+          mat
+        )
+        mesh.rotation.y = spec.offset
+        mesh.renderOrder = 2
+        cloudGroup.add(mesh)
+        cloudLayers.push({ mesh, speed: spec.speed })
+        cloudThemeUniforms.push(cloudSun)
+      })
+    })
 
     // Stars only belong to the night sky.
     const starGeo = new THREE.BufferGeometry()
@@ -277,7 +384,10 @@ gl_FragColor.rgb += glint * waterMask * dayAmt * oceanGlint * vec3(1.0, 0.97, 0.
       const dark = isDark()
       starPoints.visible = dark
       starMat.opacity = dark ? 0.85 : 0
-      glowMat.uniforms.uIntensity.value = dark ? 2.4 : 1.25
+      glowMat.uniforms.uIntensity.value = dark ? 2.1 : 0.9
+      atmoUniforms.uSunDir.value.copy(dark ? SUN_NIGHT : SUN_DAY)
+      atmoUniforms.uIntensity.value = dark ? 0.55 : 1.0
+      for (const sun of cloudThemeUniforms) sun.value.copy(dark ? SUN_NIGHT : SUN_DAY)
       if (planetUniforms) {
         planetUniforms.uSunDir.value.copy(dark ? SUN_NIGHT : SUN_DAY)
         planetUniforms.nightLights.value = dark ? 10 : 2.2
@@ -294,6 +404,7 @@ gl_FragColor.rgb += glint * waterMask * dayAmt * oceanGlint * vec3(1.0, 0.97, 0.
       last = now
       if (planetUniforms) planetUniforms.time.value += dt
       planetGroup.rotation.y += dt * 0.035
+      for (const layer of cloudLayers) layer.mesh.rotation.y += dt * layer.speed
       starPoints.rotation.y += dt * 0.004
       renderer.render(scene, camera)
       frameId = requestAnimationFrame(tick)
@@ -331,6 +442,8 @@ gl_FragColor.rgb += glint * waterMask * dayAmt * oceanGlint * vec3(1.0, 0.97, 0.
         display: 'block',
         zIndex: 0,
         pointerEvents: 'none',
+        opacity: 0,
+        transition: 'opacity 900ms ease',
       }}
     />
   )
