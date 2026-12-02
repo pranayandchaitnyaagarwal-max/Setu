@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { enforceRateLimit } from '@/lib/rateLimit'
+import { isGoogleLang, googleTranslateMany, googleToEnglish } from '@/lib/googleTranslate'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -40,7 +41,33 @@ export async function POST(req) {
     const texts = body.texts.map((t) => String(t || '').trim()).filter(Boolean)
     const tgt = String(body?.tgt || '').trim()
     if (!texts.length) return NextResponse.json({ translations: [] }, { headers: { 'Cache-Control': 'no-store' } })
-    if (!tgt || tgt === 'en' || !apiKey) {
+    if (!tgt || tgt === 'en') {
+      return NextResponse.json({ translations: texts }, { headers: { 'Cache-Control': 'no-store' } })
+    }
+
+    // Prefer the free Google bridge: no key, no monthly quota, and much lower
+    // latency than an LLM round-trip. Fall back to the LLM for languages the
+    // endpoint does not cover (most of India's smaller dialects).
+    if (isGoogleLang(tgt)) {
+      const g = await googleTranslateMany(texts, tgt)
+      const ok = texts.every((src, i) => {
+        const v = g[i]
+        if (typeof v !== 'string' || !v.trim()) return false
+        for (const p of String(src).matchAll(/\{[\w]+\}/g)) {
+          if (!v.includes(p[0])) return false
+        }
+        return true
+      })
+      if (ok) {
+        return NextResponse.json(
+          { translations: g, provider: 'google' },
+          { headers: { 'Cache-Control': 'no-store' } }
+        )
+      }
+    }
+
+    const apiKey = process.env.LLM_API_KEY
+    if (!apiKey) {
       return NextResponse.json({ translations: texts }, { headers: { 'Cache-Control': 'no-store' } })
     }
     const payload = {}

@@ -10,37 +10,63 @@ import PlanetBackground from '@/components/PlanetBackground'
 const chips = [
   {
     icon: Database,
-    title: 'Live database',
-    caption: 'Citizen records, persistently stored',
+    title: 'Dynamic registries',
+    caption: 'Updated in real time',
     bars: [40, 70, 55, 90, 65, 100, 80],
   },
   {
     icon: ShieldCheck,
-    title: 'Multilingual moderation',
-    caption: 'Slur detection across scripts',
-    stat: '50',
-    label: 'languages supported',
+    title: 'Leakage eliminated',
+    caption: 'Direct to recipient',
+    stat: '₹71 Cr+',
+    label: 'saved annually',
   },
   {
     icon: TrendingUp,
-    title: 'Harmful content caught',
-    caption: 'Patterns blocked before posting',
-    stat: '150+',
-    label: 'patterns detected',
+    title: 'Verification rate',
+    caption: 'Biometric identity',
+    stat: '99.2%',
+    label: 'frictionless checks',
   },
 ]
 
 export default function Hero() {
-  const { u, lang } = useUi()
-  const isLatin = lang === 'en'
+  const { u } = useUi()
   return (
     <section
       id="top"
-      className="relative overflow-hidden pt-32 pb-20 sm:pt-40 sm:pb-24 dark"
-      style={{ minHeight: '100vh' }}
+      className="relative isolate overflow-hidden pt-32 pb-20 sm:pt-40 sm:pb-24 bg-white dark:bg-neutral-950"
     >
-      <PlanetBackground fixed={false} />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: 'radial-gradient(125% 62% at 50% -10%, rgba(4,6,15,.55) 0%, rgba(4,6,15,.15) 44%, transparent 68%)' }} />
+      {/* Earth horizon. Daytime in light mode, city lights at night. */}
+      <div className="absolute inset-0 z-0">
+        <PlanetBackground fixed={false} />
+      </div>
+
+      {/* Readability scrims, theme-aware */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1] dark:hidden"
+        style={{
+          background:
+            'radial-gradient(72% 54% at 50% 27%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.74) 38%, rgba(255,255,255,0.3) 64%, rgba(255,255,255,0) 84%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1] hidden dark:block"
+        style={{
+          background:
+            'radial-gradient(78% 58% at 50% 26%, rgba(10,10,10,0.9) 0%, rgba(10,10,10,0.72) 38%, rgba(10,10,10,0.35) 62%, rgba(10,10,10,0) 82%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-32 bg-gradient-to-b from-white to-transparent dark:from-neutral-950"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-28 bg-gradient-to-t from-white to-transparent dark:from-neutral-950"
+      />
 
       <div className="section-shell relative z-10">
         <div className="mx-auto max-w-4xl text-center">
@@ -50,8 +76,8 @@ export default function Hero() {
             transition={{ duration: 0.7, ease: EASE }}
             style={{ opacity: 1, transform: 'none' }}
           >
-            <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-neutral-300">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white" />
+            <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-neutral-500 dark:text-neutral-400">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-neutral-950 dark:bg-white" />
               {u('heroBadge')}
             </span>
           </motion.div>
@@ -61,11 +87,11 @@ export default function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: EASE, delay: 0.1 }}
             style={{ opacity: 1, transform: 'none' }}
-            className="text-balance mt-5 text-4xl font-bold leading-[1.05] tracking-tightest sm:text-6xl lg:text-7xl xl:text-8xl"
+            className="text-balance mt-6 text-5xl font-bold leading-[1.02] tracking-tightest sm:text-6xl lg:text-8xl"
           >
             {u('heroTitle1')}
             <br />
-            <span className={isLatin ? 'bg-gradient-to-r from-white via-neutral-300 to-neutral-500 bg-clip-text text-transparent' : 'text-neutral-100'}>
+            <span className="bg-gradient-to-r from-neutral-950 via-neutral-600 to-neutral-400 bg-clip-text text-transparent dark:from-white dark:via-neutral-300 dark:to-neutral-500">
               {u('heroTitle2')}
             </span>
           </motion.h1>
@@ -75,7 +101,7 @@ export default function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: EASE, delay: 0.2 }}
             style={{ opacity: 1, transform: 'none' }}
-            className="text-balance mx-auto mt-5 max-w-2xl text-lg font-normal leading-relaxed text-neutral-300 sm:text-xl"
+            className="text-balance mx-auto mt-7 max-w-2xl text-lg font-normal leading-relaxed text-neutral-600 dark:text-neutral-300 sm:text-xl"
           >
             {u('heroSubtitle')}
           </motion.p>
@@ -90,7 +116,7 @@ export default function Hero() {
             <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
               <Link
                 href="/login"
-                className="group inline-flex items-center gap-2.5 rounded-full bg-white px-8 py-4 text-[15px] font-semibold text-neutral-950 shadow-[0_12px_40px_rgba(0,0,0,0.28)] transition-colors duration-300 hover:bg-neutral-200"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-neutral-950 px-8 py-4 text-[15px] font-semibold text-white shadow-[0_12px_40px_rgba(0,0,0,0.28)] transition-colors duration-300 hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
               >
                 {u('heroCta')}
                 <ArrowRight
@@ -123,13 +149,13 @@ export default function Hero() {
               whileHover={{ scale: 1.03 }}
               className="glass rounded-3xl p-6 shadow-card"
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-neutral-950">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-neutral-950 text-white">
                 <chip.icon size={20} strokeWidth={1.75} />
               </div>
-              <h3 className="mt-5 text-[15px] font-semibold tracking-tight text-white">
+              <h3 className="mt-5 text-[15px] font-semibold tracking-tight text-neutral-950">
                 {chip.title}
               </h3>
-              <p className="mt-1 text-sm text-neutral-300">{chip.caption}</p>
+              <p className="mt-1 text-sm text-neutral-500">{chip.caption}</p>
 
               {chip.bars ? (
                 <div className="mt-5 flex h-10 items-end gap-1.5" aria-hidden="true">
@@ -139,16 +165,18 @@ export default function Hero() {
                       style={{ height: `${h}%` }}
                       className={[
                         'w-full rounded-full',
-                        idx === 5 ? 'bg-white' : 'bg-white/20',
+                        idx === 5 ? 'bg-neutral-950' : 'bg-neutral-950/20',
                       ].join(' ')}
                     />
                   ))}
                 </div>
               ) : (
-                <p className="mt-5 text-3xl font-bold tracking-tight text-white">{chip.stat}</p>
+                <p className="mt-5 text-3xl font-bold tracking-tight text-neutral-950">
+                  {chip.stat}
+                </p>
               )}
               {chip.label && (
-                <p className="mt-1 text-xs text-neutral-400">{chip.label}</p>
+                <p className="mt-0.5 text-xs text-neutral-400">{chip.label}</p>
               )}
             </motion.div>
           ))}

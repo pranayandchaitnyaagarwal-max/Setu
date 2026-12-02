@@ -53,8 +53,6 @@ function JsonLd() {
   )
 }
 
-import PlanetBackground from '@/components/PlanetBackground'
-
 export default function Home() {
   return (
     <main>
