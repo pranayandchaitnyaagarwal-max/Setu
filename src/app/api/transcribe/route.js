@@ -10,8 +10,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 // host — api-inference.huggingface.co was retired and no longer resolves.
 const HF_MODELS = [
   process.env.HF_MODEL,
+  'openai/whisper-large-v3',
   'openai/whisper-large-v3-turbo',
-  'openai/whisper-small',
 ].filter(Boolean)
 
 // "hi-IN" -> "hi". Groq takes an ISO-639-1 hint, which stops short clips from

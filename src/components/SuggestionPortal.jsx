@@ -206,7 +206,7 @@ export default function SuggestionPortal() {
               className={`${field} pr-12`}
             />
             <div className="absolute right-2 top-1/2 -translate-y-1/2">
-              <VoiceInput speechLang={speechLang} onResult={(txt) => setName(txt)} />
+              <VoiceInput speechLang={speechLang} translate onResult={(txt) => setName(txt)} />
             </div>
           </div>
 

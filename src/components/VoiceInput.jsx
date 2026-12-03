@@ -69,6 +69,7 @@ export default function VoiceInput({
   onResult,
   className = '',
   numeric = false,
+  translate = false,
 }) {
   const [listening, setListening] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -143,10 +144,9 @@ export default function VoiceInput({
     }
   }
 
-  // The transcript stays in the language it was spoken. Sahayak answers in the
-  // citizen's language and the classifier is an LLM, so translating here would
-  // only replace a Hindi grievance with machine English.
-  const deliver = (text) => {
+  // Deliver the transcript. If `translate` is true, translate to English first
+  // (for name/ID/issue fields where downstream systems expect English).
+  const deliver = async (text) => {
     if (deliveredRef.current) return
     deliveredRef.current = true
     const cleaned = normalize(text, numeric)
@@ -158,11 +158,35 @@ export default function VoiceInput({
       }
       return
     }
+    let finalText = cleaned
+    if (translate && !numeric && needsTranslation(cleaned)) {
+      if (mountedRef.current) setStatus('Translating…')
+      finalText = await translateToEnglish(cleaned)
+    }
     if (mountedRef.current) {
-      onResult(cleaned)
+      onResult(finalText)
       setListening(false)
       setBusy(false)
       setStatus('')
+    }
+  }
+
+  // Detects non-Latin scripts (Devanagari, Bengali, Tamil, etc.) that the
+  // backend / form handlers expect in English.
+  const needsTranslation = (text) => /[^\u0000-\u024F]/.test(text)
+
+  const translateToEnglish = async (text) => {
+    if (!text || !text.trim()) return text
+    try {
+      const res = await fetch('/api/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      })
+      const data = await res.json()
+      return (data && data.text) || text
+    } catch {
+      return text
     }
   }
 
@@ -376,16 +400,27 @@ export default function VoiceInput({
   const label = status || 'Speak'
 
   return (
-    <button
-      type="button"
-      onClick={start}
-      disabled={busy && !listening}
-      aria-label={label}
-      aria-pressed={listening}
-      title={label}
-      className={`inline-flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 text-neutral-500 transition-colors hover:bg-neutral-100 disabled:opacity-60 dark:border-white/15 dark:text-neutral-300 dark:hover:bg-white/10 ${listening ? 'bg-red-50 text-red-500 dark:bg-red-500/10' : ''} ${className}`}
-    >
-      {icon}
-    </button>
+    <div className="relative inline-flex">
+      {/* Visible feedback: the button alone gives no clue whether it is
+          listening, transcribing or blocked, especially on a phone. */}
+      <span
+        role="status"
+        aria-live="polite"
+        className={`pointer-events-none absolute bottom-full right-0 z-20 mb-2 max-w-[70vw] truncate rounded-lg bg-neutral-950 px-2.5 py-1 text-[11px] font-medium text-white shadow-lg transition-opacity duration-150 dark:bg-white dark:text-neutral-950 ${status ? 'opacity-100' : 'opacity-0'}`}
+      >
+        {status || '\u00A0'}
+      </span>
+      <button
+        type="button"
+        onClick={start}
+        disabled={busy && !listening}
+        aria-label={label}
+        aria-pressed={listening}
+        title={label}
+        className={`inline-flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 text-neutral-500 transition-colors hover:bg-neutral-100 disabled:opacity-60 dark:border-white/15 dark:text-neutral-300 dark:hover:bg-white/10 ${listening ? 'bg-red-50 text-red-500 dark:bg-red-500/10' : ''} ${className}`}
+      >
+        {icon}
+      </button>
+    </div>
   )
 }

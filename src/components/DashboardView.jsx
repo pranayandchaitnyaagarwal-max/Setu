@@ -347,7 +347,7 @@ function GrievancePortal({ user, onSubmitted }) {
             <User size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400" aria-hidden="true" />
             <Input id="citizen-name" type="text" autoComplete="name" placeholder={t.placeholderName} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="pl-11 pr-12" />
             <div className="absolute right-2 top-1/2 -translate-y-1/2">
-              <VoiceInput speechLang={speechLang} onResult={(txt) => setForm((f) => ({ ...f, name: txt }))} />
+              <VoiceInput speechLang={speechLang} translate onResult={(txt) => setForm((f) => ({ ...f, name: txt }))} />
             </div>
           </div>
         </div>
@@ -374,7 +374,7 @@ function GrievancePortal({ user, onSubmitted }) {
                 className="pr-12"
               />
               <div className="absolute right-2 top-1/2 -translate-y-1/2">
-                <VoiceInput speechLang={speechLang} onResult={(txt) => { setForm((f) => ({ ...f, issue: txt })); classifyIssue(txt) }} />
+                <VoiceInput speechLang={speechLang} translate onResult={(txt) => { setForm((f) => ({ ...f, issue: txt })); classifyIssue(txt) }} />
               </div>
             </div>
             {aiCat && (
