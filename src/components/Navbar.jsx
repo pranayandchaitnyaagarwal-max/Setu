@@ -14,6 +14,7 @@ const links = [
   { labelKey: 'navFeatures', href: '/#features' },
   { labelKey: 'navOversight', href: '/#oversight' },
   { labelKey: 'navCommunities', href: '/communities' },
+  { label: 'About', href: '/about' },
 ]
 
 export default function Navbar() {

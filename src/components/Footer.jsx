@@ -26,6 +26,7 @@ export default function Footer() {
         </p>
         <nav aria-label="Footer" className="mx-auto mt-6 flex max-w-lg flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-white/50">
           <Link href="/" className="hover:text-white/80">Home</Link>
+          <Link href="/about" className="hover:text-white/80">About</Link>
           <Link href="/welfare-schemes" className="hover:text-white/80">Welfare Schemes</Link>
           <Link href="/grievance-redressal" className="hover:text-white/80">Grievance Redressal</Link>
           <Link href="/aadhaar-ekyc" className="hover:text-white/80">Aadhaar e-KYC</Link>

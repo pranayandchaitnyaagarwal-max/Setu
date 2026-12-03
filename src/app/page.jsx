@@ -17,13 +17,15 @@ function JsonLd() {
   const org = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': `${SITE_URL}/#organization`,
     name: 'Adhikar Setu',
-    alternateName: ['AdhikarSetu', 'Sabka Adhikar'],
+    alternateName: ['AdhikarSetu', 'Sabka Adhikar', 'अधिकार सेतु'],
     url: SITE_URL,
     logo: `${SITE_URL}/logo.png`,
     image: `${SITE_URL}/og-image.png`,
     description:
       'A secure, multilingual, citizen-first digital platform for welfare governance in India — grievance redressal, document verification and scheme access.',
+    foundingDate: '2025',
     founder: [
       { '@type': 'Person', name: 'Dhairyash Singh' },
       { '@type': 'Person', name: 'Pranay Agarwal' },
@@ -32,6 +34,17 @@ function JsonLd() {
     knowsAbout: ['Welfare Governance', 'Grievance Redressal', 'Government Schemes', 'Aadhaar Verification'],
     slogan: 'Sabka adhikar, ek hi setu.',
     areaServed: { '@type': 'Country', name: 'India' },
+    // The only external property we control. This is what lets search engines
+    // tell this Adhikar Setu apart from unrelated projects using the same name.
+    sameAs: ['https://github.com/pranayandchaitnyaagarwal-max/Setu'],
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      url: `${SITE_URL}/support`,
+      availableLanguage: ['en', 'hi'],
+      areaServed: 'IN',
+    },
+    mainEntityOfPage: `${SITE_URL}/about`,
   }
   const webSite = {
     '@context': 'https://schema.org',
@@ -39,6 +52,7 @@ function JsonLd() {
     name: 'Adhikar Setu',
     url: SITE_URL,
     description: 'Welfare governance for every citizen.',
+    publisher: { '@id': `${SITE_URL}/#organization` },
     potentialAction: {
       '@type': 'SearchAction',
       target: `${SITE_URL}/communities?group={search_term_string}`,

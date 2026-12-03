@@ -63,7 +63,8 @@ export default function PlanetBackground({ fixed = true }) {
 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 200)
-    camera.position.set(0, 0, 8)
+    // Closer than a whole-earth framing so India reads at hero scale.
+    camera.position.set(0, 0, 5.0)
 
     // A warm key from the upper right, a cool sky fill and a cool back rim.
     // Lower ambient keeps the terminator dark so the terrain reads as shape
@@ -79,12 +80,20 @@ export default function PlanetBackground({ fixed = true }) {
 
     const worldGroup = new THREE.Group()
     scene.add(worldGroup)
-    worldGroup.position.set(0, -1.55, 0)
+    // Offset to the right so the subcontinent sits clear of the centred copy
+    // instead of being washed out behind the headline scrim.
+    worldGroup.position.set(1.5, -0.55, 0)
     worldGroup.scale.setScalar(1.28)
+    // A gentle axial tilt keeps the framing natural without turning India out
+    // of the visible hemisphere.
+    worldGroup.rotation.z = 0.14
 
     const planetGroup = new THREE.Group()
-    planetGroup.rotation.z = 0.37
-    planetGroup.rotation.y = 3.2
+    // The hero is about India, not a generic planet. This yaw was found by
+    // sweeping the loaded model until the subcontinent faced the camera; the
+    // slow drift below is only a couple of degrees either side.
+    const INDIA_YAW = 1.55
+    planetGroup.rotation.y = INDIA_YAW
     worldGroup.add(planetGroup)
 
     // Soft atmospheric glow behind the globe.
@@ -403,7 +412,9 @@ gl_FragColor.rgb += glint * waterMask * dayAmt * oceanGlint * vec3(1.0, 0.97, 0.
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       if (planetUniforms) planetUniforms.time.value += dt
-      planetGroup.rotation.y += dt * 0.035
+      // A slow breathing drift keeps the scene alive without ever turning India
+      // out of view.
+      planetGroup.rotation.y = INDIA_YAW + Math.sin(now * 0.00018) * 0.045
       for (const layer of cloudLayers) layer.mesh.rotation.y += dt * layer.speed
       starPoints.rotation.y += dt * 0.004
       renderer.render(scene, camera)

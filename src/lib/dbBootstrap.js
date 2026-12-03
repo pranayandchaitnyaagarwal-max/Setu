@@ -51,6 +51,17 @@ const STATEMENTS = [
     CONSTRAINT "Official_pkey" PRIMARY KEY ("id")
   );`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "Official_email_key" ON "Official"("email");`,
+  // Official onboarding: posting details, automated confidence, the OTP gate
+  // and the re-verification clock. Added with IF NOT EXISTS so existing
+  // deployments upgrade in place on first request.
+  `ALTER TABLE "Official" ADD COLUMN IF NOT EXISTS "department" TEXT NOT NULL DEFAULT '';`,
+  `ALTER TABLE "Official" ADD COLUMN IF NOT EXISTS "status" TEXT NOT NULL DEFAULT 'pending_official_verification';`,
+  `ALTER TABLE "Official" ADD COLUMN IF NOT EXISTS "confidence" TEXT NOT NULL DEFAULT 'standard';`,
+  `ALTER TABLE "Official" ADD COLUMN IF NOT EXISTS "rolePattern" TEXT;`,
+  `ALTER TABLE "Official" ADD COLUMN IF NOT EXISTS "otpVerified" BOOLEAN NOT NULL DEFAULT false;`,
+  `ALTER TABLE "Official" ADD COLUMN IF NOT EXISTS "verifiedAt" TIMESTAMP(3);`,
+  `ALTER TABLE "Official" ADD COLUMN IF NOT EXISTS "reverifyAt" TIMESTAMP(3);`,
+  `ALTER TABLE "Official" ADD COLUMN IF NOT EXISTS "reviewedBy" TEXT;`,
   `CREATE TABLE IF NOT EXISTS "ChatBan" (
     "id" TEXT NOT NULL,
     "userId" TEXT NOT NULL,

@@ -73,6 +73,11 @@ export const authOptions = {
         const password = String(credentials.password || '')
         // In demo mode, fall back to a default demo account when none supplied.
         if (!email && demo) email = 'demo@adhiksetu.in'
+        // The single shared demo account is provisioned by /api/demo/account.
+        // It is the only address allowed to skip the password step, and it
+        // still has to present a valid OTP token, so this is not a general
+        // password bypass.
+        const isDemoAccount = email === 'demo@adhiksetu.in'
         // Two-step sign-in: the caller must first complete the OTP step and pass
         // the short-lived signed token back here. Without it we refuse, so a
         // password alone is never enough to sign in. Applies in demo mode too
@@ -81,10 +86,10 @@ export const authOptions = {
         if (!(await requireOtpStep(email, credentials.otpToken))) return null
         if (!email) return null
         // Real mode requires a password; demo mode does not.
-        if (!demo && !password) return null
+        if (!demo && !password && !isDemoAccount) return null
         // Reject fake/invalid emails before anything else. Demo mode is lenient
         // so the built-in demo accounts keep working out of the box.
-        if (!demo) {
+        if (!demo && !isDemoAccount) {
           const check = await validateEmailForAuth(email)
           if (!check.ok) throw new Error(check.reason || 'Please use a valid email address.')
         }
@@ -93,7 +98,7 @@ export const authOptions = {
           email,
           name: (credentials.name || known?.name || 'Demo Citizen').trim() || 'Demo Citizen',
           image: credentials.image || known?.image || `https://i.pravatar.cc/150?u=${email}`,
-          isAadhaarVerified: known?.isAadhaarVerified ?? false,
+          isAadhaarVerified: known?.isAadhaarVerified ?? isDemoAccount,
           aadhaarLastFour: known?.aadhaarLastFour ?? null,
         }
         try {
@@ -105,11 +110,11 @@ export const authOptions = {
             const existing = await p.user.findUnique({ where: { email } })
             if (existing) {
               if (existing.banned) return null
-              // In real mode, verify the password — an account must always have
+              // In real mode, verify the password - an account must always have
               // a stored hash. (An account created during demo mode has none; in
-              // production it cannot be used without a password.) Demo mode
-              // skips the password check entirely.
-              if (!demo) {
+              // production it cannot be used without a password.) Demo mode and
+              // the provisioned demo account skip the password check.
+              if (!demo && !isDemoAccount) {
                 if (!existing.passwordHash || !verifyPassword(password, existing.passwordHash)) {
                   return null
                 }
@@ -124,7 +129,7 @@ export const authOptions = {
                 isAadhaarVerified: baseUser.isAadhaarVerified,
                 aadhaarLastFour: baseUser.aadhaarLastFour,
                 // Demo mode stores no password; real mode hashes it.
-                passwordHash: demo ? null : hashPassword(password),
+                passwordHash: demo || isDemoAccount ? null : hashPassword(password),
               },
             })
             return { id: created.id, ...baseUser }

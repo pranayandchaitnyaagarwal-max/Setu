@@ -49,14 +49,25 @@ model Grievance {
 }
 
 model Official {
-  id        String   @id @default(cuid())
-  name      String
-  email     String   @unique
-  phone     String
-  position  String
-  district  String
-  state     String
-  createdAt DateTime @default(now())
+  id         String   @id @default(cuid())
+  name       String
+  email      String   @unique
+  phone      String
+  position   String
+  district   String
+  state      String
+  department String   @default("")
+  // Official onboarding never grants access on the strength of an email alone.
+  // Accounts stay in pending_official_verification until a moderator confirms
+  // the posting against the department directory.
+  status      String   @default("pending_official_verification")
+  confidence  String   @default("standard")
+  rolePattern String?
+  otpVerified Boolean  @default(false)
+  verifiedAt  DateTime?
+  reverifyAt  DateTime?
+  reviewedBy  String?
+  createdAt   DateTime @default(now())
 }
 
 model CommunityMessage {

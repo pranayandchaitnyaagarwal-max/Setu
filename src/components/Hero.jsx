@@ -2,31 +2,36 @@
 
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { ArrowRight, Database, Fingerprint, ShieldCheck, TrendingUp } from 'lucide-react'
+import { ArrowRight, Landmark, Languages, MapPin } from 'lucide-react'
 import { EASE } from '@/lib/motion'
 import { useUi } from '@/lib/ui'
+import { SITE_STATS } from '@/lib/siteStats'
 import PlanetBackground from '@/components/PlanetBackground'
 
+// Every figure below is read from the shipped data (scheme guides, language
+// list, state list) rather than typed in, so the hero can never drift from the
+// product or overstate what exists.
 const chips = [
   {
-    icon: Database,
-    title: 'Dynamic registries',
-    caption: 'Updated in real time',
-    bars: [40, 70, 55, 90, 65, 100, 80],
+    icon: Landmark,
+    title: 'Welfare scheme guides',
+    caption: 'Eligibility, documents, how to apply',
+    stat: String(SITE_STATS.schemes),
+    label: 'schemes covered end to end',
   },
   {
-    icon: ShieldCheck,
-    title: 'Leakage eliminated',
-    caption: 'Direct to recipient',
-    stat: '₹71 Cr+',
-    label: 'saved annually',
+    icon: Languages,
+    title: 'Indian languages',
+    caption: 'Text and voice input',
+    stat: String(SITE_STATS.languages),
+    label: 'languages live in the app',
   },
   {
-    icon: TrendingUp,
-    title: 'Verification rate',
-    caption: 'Biometric identity',
-    stat: '99.2%',
-    label: 'frictionless checks',
+    icon: MapPin,
+    title: 'States and UTs',
+    caption: 'District-level coverage',
+    stat: String(SITE_STATS.states),
+    label: 'states and union territories',
   },
 ]
 
@@ -48,7 +53,7 @@ export default function Hero() {
         className="pointer-events-none absolute inset-0 z-[1] dark:hidden"
         style={{
           background:
-            'radial-gradient(50% 42% at 50% 44%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.84) 52%, rgba(255,255,255,0.62) 70%, rgba(255,255,255,0.26) 86%, rgba(255,255,255,0) 100%), linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.5) 13%, rgba(255,255,255,0) 28%)',
+            'radial-gradient(40% 38% at 40% 43%, rgba(255,255,255,0.93) 0%, rgba(255,255,255,0.87) 46%, rgba(255,255,255,0.52) 68%, rgba(255,255,255,0.14) 86%, rgba(255,255,255,0) 100%), linear-gradient(90deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.8) 26%, rgba(255,255,255,0.32) 50%, rgba(255,255,255,0.04) 70%, rgba(255,255,255,0) 86%), linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.5) 13%, rgba(255,255,255,0) 28%)',
         }}
       />
       <div
@@ -56,7 +61,7 @@ export default function Hero() {
         className="pointer-events-none absolute inset-0 z-[1] hidden dark:block"
         style={{
           background:
-            'radial-gradient(44% 37% at 50% 43%, rgba(10,10,10,0.97) 0%, rgba(10,10,10,0.95) 50%, rgba(10,10,10,0.8) 67%, rgba(10,10,10,0.42) 84%, rgba(10,10,10,0) 100%), linear-gradient(180deg, rgba(10,10,10,0.98) 0%, rgba(10,10,10,0.5) 13%, rgba(10,10,10,0) 28%)',
+            'radial-gradient(40% 36% at 40% 43%, rgba(10,10,10,0.97) 0%, rgba(10,10,10,0.94) 46%, rgba(10,10,10,0.7) 68%, rgba(10,10,10,0.3) 86%, rgba(10,10,10,0) 100%), linear-gradient(90deg, rgba(10,10,10,0.96) 0%, rgba(10,10,10,0.86) 26%, rgba(10,10,10,0.36) 50%, rgba(10,10,10,0.05) 70%, rgba(10,10,10,0) 86%), linear-gradient(180deg, rgba(10,10,10,0.98) 0%, rgba(10,10,10,0.5) 13%, rgba(10,10,10,0) 28%)',
         }}
       />
       <div
