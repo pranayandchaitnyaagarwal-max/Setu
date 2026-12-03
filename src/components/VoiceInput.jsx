@@ -191,7 +191,11 @@ export default function VoiceInput({
   }
 
   // Preferred path: the browser engine. It is instant, free, auto-stops on a
-  // pause and handles Indian languages through the `lang` hint.
+  // pause. For Indian languages the native engine is hit-or-miss: Chrome
+  // supports ~8 BCP-47 tags, Edge/Safari fewer, Firefox none. We therefore
+  // try native first but fall back to the server (Groq Whisper, which supports
+  // 100+ languages) if the engine errors, reports no-speech, or simply
+  // produces nothing useful after a short grace period.
   const startNative = () => {
     const SR = getNativeEngine()
     if (!SR) {
@@ -210,6 +214,7 @@ export default function VoiceInput({
     rec.maxAlternatives = 1
     let finalText = ''
     let errored = false
+    let gotAnyResult = false
 
     rec.onstart = () => {
       if (mountedRef.current) {
@@ -217,9 +222,21 @@ export default function VoiceInput({
         setBusy(false)
         setStatus('Listening…')
       }
+      // If native engine doesn't produce ANY result within ~4s, fall back.
+      // This catches languages the engine claims to support but actually
+      // returns silence for (common for hi-IN, ta-IN, etc. on many devices).
+      timerRef.current = setTimeout(() => {
+        if (!gotAnyResult && !deliveredRef.current && !errored && !cancelledRef.current && !fellBackRef.current) {
+          fellBackRef.current = true
+          try { rec.abort?.() } catch {}
+          if (mountedRef.current) setStatus('Switching to server…')
+          startServer()
+        }
+      }, 4000)
     }
 
     rec.onresult = (e) => {
+      gotAnyResult = true
       let interim = ''
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const result = e.results[i]
@@ -242,9 +259,9 @@ export default function VoiceInput({
       const code = ev?.error || 'unknown'
       errored = true
       if (code === 'aborted') return
-      // The native engine can fail on the network or for an unsupported
-      // language. Try the server once before giving up.
-      if (!fellBackRef.current && (code === 'network' || code === 'language-not-supported')) {
+      // Broad fallback: network, unsupported language, no-speech, audio-capture,
+      // not-allowed (if permissions change mid-session), service-not-allowed.
+      if (!fellBackRef.current && (code === 'network' || code === 'language-not-supported' || code === 'no-speech' || code === 'audio-capture' || code === 'service-not-allowed')) {
         fellBackRef.current = true
         try { rec.abort?.() } catch {}
         startServer()
@@ -258,10 +275,11 @@ export default function VoiceInput({
     }
 
     rec.onend = () => {
+      if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null }
       if (mountedRef.current) setListening(false)
       // Ended without a result and without an error: the citizen paused too
       // long or said nothing. Say so instead of silently doing nothing.
-      if (!deliveredRef.current && !errored && !cancelledRef.current && mountedRef.current) {
+      if (!deliveredRef.current && !errored && !cancelledRef.current && !fellBackRef.current && mountedRef.current) {
         flash(ERROR_COPY['no-speech'], 3000)
       }
     }
