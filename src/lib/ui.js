@@ -28,10 +28,21 @@ export const SPEECH_LANG = {
   sat: 'hi-IN',
   sd: 'sd-IN',
   ur: 'ur-PK',
+  // Devanagari languages close enough to Hindi that Chrome's hi-IN acoustic
+  // model recognises them well, which keeps recognition instant and free.
+  bho: 'hi-IN',
+  awa: 'hi-IN',
+  hne: 'hi-IN',
+  bgc: 'hi-IN',
+  mwr: 'hi-IN',
 }
 
+// Returns a BCP-47 tag for the browser engine. Languages with no tag of their
+// own (Mizo, Khasi, Garo) are returned as-is: the engine reports
+// "language-not-supported" and the component falls back to server-side
+// transcription instead of silently listening in the wrong language.
 export function speechLangFor(code) {
-  return SPEECH_LANG[code] || 'en-IN'
+  return SPEECH_LANG[code] || code || 'en-IN'
 }
 
 export function useUi() {

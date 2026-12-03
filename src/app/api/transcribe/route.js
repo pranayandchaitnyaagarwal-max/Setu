@@ -3,11 +3,85 @@ import { NextResponse } from 'next/server'
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+// Whisper via Groq: same key the assistant already uses, fast and accurate on
+// Indian languages. Hugging Face is the backup, and it must use the router
+// host — api-inference.huggingface.co was retired and no longer resolves.
+const HF_MODELS = [
+  process.env.HF_MODEL,
+  'openai/whisper-large-v3-turbo',
+  'openai/whisper-small',
+].filter(Boolean)
+
+// "hi-IN" -> "hi". Groq takes an ISO-639-1 hint, which stops short clips from
+// being misdetected as an unrelated language.
+function languageHint(raw) {
+  const code = String(raw || '').trim().toLowerCase().split(/[-_]/)[0]
+  return /^[a-z]{2}$/.test(code) ? code : ''
+}
+
+async function viaGroq(key, audio, lang) {
+  const base = (process.env.LLM_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/$/, '')
+  const form = new FormData()
+  form.append('file', new Blob([audio], { type: 'audio/wav' }), 'speech.wav')
+  form.append('model', process.env.GROQ_WHISPER_MODEL || 'whisper-large-v3-turbo')
+  form.append('response_format', 'json')
+  form.append('temperature', '0')
+  if (lang) form.append('language', lang)
+
+  const resp = await fetch(`${base}/audio/transcriptions`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}` },
+    body: form,
+  })
+  if (!resp.ok) {
+    const detail = await resp.text().catch(() => '')
+    const err = new Error(`groq failed (${resp.status})`)
+    err.status = resp.status
+    err.detail = detail.slice(0, 200)
+    throw err
+  }
+  const data = await resp.json().catch(() => null)
+  return typeof data?.text === 'string' ? data.text.trim() : ''
+}
+
+async function viaHuggingFace(token, audio, model, attempt = 0) {
+  const resp = await fetch(`https://router.huggingface.co/hf-inference/models/${model}`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'audio/wav',
+      Accept: 'application/json',
+    },
+    body: audio,
+  })
+
+  // 503 with x-wait-for-model means the model is spinning up. One short grace
+  // period is enough; beyond that we move to the next model.
+  if (resp.status === 503 && resp.headers.get('x-wait-for-model') && attempt < 1) {
+    await sleep(2500)
+    return viaHuggingFace(token, audio, model, attempt + 1)
+  }
+
+  if (!resp.ok) {
+    const detail = await resp.text().catch(() => '')
+    const err = new Error(`${model} failed (${resp.status})`)
+    err.status = resp.status
+    err.detail = detail.slice(0, 200)
+    throw err
+  }
+
+  const data = await resp.json().catch(() => null)
+  return typeof data?.text === 'string' ? data.text.trim() : ''
+}
+
 export async function POST(req) {
-  const token = process.env.HF_API_TOKEN
-  if (!token) {
+  const groqKey = process.env.LLM_API_KEY
+  const hfKey = process.env.HF_API_TOKEN || process.env.HF_TOKEN
+  if (!groqKey && !hfKey) {
     return NextResponse.json(
-      { error: 'Speech service not configured. Set HF_API_TOKEN.' },
+      { error: 'Speech service not configured. Set LLM_API_KEY or HF_API_TOKEN.' },
       { status: 503 }
     )
   }
@@ -22,32 +96,35 @@ export async function POST(req) {
     return NextResponse.json({ error: 'No audio received.' }, { status: 400 })
   }
 
-  // whisper-small is a good accuracy/speed balance for short citizen phrases.
-  const model = process.env.HF_MODEL || 'openai/whisper-small'
+  const lang = languageHint(req.headers.get('x-speech-lang'))
+  const failures = []
 
-  try {
-    // task=translate makes Whisper output English for any spoken language.
-    const resp = await fetch(`https://api-inference.huggingface.co/models/${model}?task=translate`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'audio/wav',
-      },
-      body: audio,
-    })
-
-    if (!resp.ok) {
-      const detail = await resp.text()
-      return NextResponse.json(
-        { error: `Transcription failed (${resp.status}): ${detail.slice(0, 200)}` },
-        { status: 502 }
-      )
+  if (groqKey) {
+    try {
+      const text = await viaGroq(groqKey, audio, lang)
+      if (text) return NextResponse.json({ text, engine: 'groq' })
+      failures.push('groq returned no text')
+    } catch (err) {
+      failures.push(err?.detail ? `${err.message}: ${err.detail}` : String(err?.message || err))
     }
-
-    const data = await resp.json()
-    const text = data?.text || ''
-    return NextResponse.json({ text })
-  } catch (err) {
-    return NextResponse.json({ error: 'Transcription request failed.' }, { status: 500 })
   }
+
+  if (hfKey) {
+    for (const model of HF_MODELS) {
+      try {
+        const text = await viaHuggingFace(hfKey, audio, model)
+        if (text) return NextResponse.json({ text, engine: 'huggingface', model })
+        failures.push(`${model} returned no text`)
+      } catch (err) {
+        failures.push(err?.detail ? `${err.message}: ${err.detail}` : String(err?.message || err))
+        // A bad token fails identically for every model, so stop early.
+        if (err?.status === 401 || err?.status === 403) break
+      }
+    }
+  }
+
+  return NextResponse.json(
+    { error: 'Transcription request failed.', detail: failures.join(' | ').slice(0, 500) },
+    { status: 502 }
+  )
 }
