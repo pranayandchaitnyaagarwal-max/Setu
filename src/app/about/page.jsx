@@ -14,7 +14,7 @@ import {
 const REPO_URL = 'https://github.com/pranayandchaitnyaagarwal-max/Setu'
 
 export const metadata = {
-  title: 'About — Sabka Adhikar',
+  title: 'About Sabka Adhikar',
   description:
     'Sabka Adhikar is an independent, multilingual citizen platform for welfare governance in India. Learn what the name means, what the platform does, how verification works, and who builds it.',
   keywords: [

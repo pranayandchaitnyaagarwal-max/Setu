@@ -9,10 +9,8 @@ export default function sitemap() {
     { path: '/grievance-redressal', changeFrequency: 'weekly', priority: 0.8 },
     { path: '/aadhaar-ekyc', changeFrequency: 'monthly', priority: 0.8 },
     { path: '/communities', changeFrequency: 'weekly', priority: 0.7 },
-    { path: '/verify', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/support', changeFrequency: 'monthly', priority: 0.6 },
     { path: '/feedback', changeFrequency: 'monthly', priority: 0.5 },
-    { path: '/login', changeFrequency: 'monthly', priority: 0.6 },
   ]
   const schemePages = guides.map((g) => ({
     path: `/scheme/${g.slug}`,

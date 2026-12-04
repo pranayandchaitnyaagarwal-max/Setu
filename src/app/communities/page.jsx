@@ -12,8 +12,36 @@ export const metadata = {
 }
 
 export default function CommunitiesPage() {
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${SITE_URL}/communities#webpage`,
+        url: `${SITE_URL}/communities`,
+        name: 'Citizen Communities',
+        description:
+          'Public citizen communities for discussing welfare issues and finding community help on government schemes in India.',
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+        inLanguage: 'en-IN',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${SITE_URL}/communities#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: 'Communities', item: `${SITE_URL}/communities` },
+        ],
+      },
+    ],
+  }
+
   return (
     <main className="min-h-screen pt-20 pb-10 sm:pt-24 sm:pb-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <div className="mx-auto max-w-content px-3 sm:px-6">
         <div className="mb-4 sm:mb-5">
           <h1 className="text-xl font-bold tracking-tight sm:text-3xl">Communities</h1>

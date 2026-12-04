@@ -4,7 +4,7 @@ import { ArrowRight, CheckCircle2, Eye, MessagesSquare, Sparkles, Star } from 'l
 import FeedbackForm from '@/components/FeedbackForm'
 
 export const metadata = {
-  title: 'Share Feedback — Sabka Adhikar',
+  title: 'Share Feedback',
   description:
     'Tell the Sabka Adhikar team what works, what is broken and what to build next. Thank you for helping improve India’s citizen welfare platform.',
   keywords: ['Sabka Adhikar feedback', 'feedback', 'suggest a feature', 'report a problem', 'help improve the platform'],

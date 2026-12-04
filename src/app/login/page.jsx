@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { SITE_URL } from '@/lib/siteUrl'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import LoginForm from '@/components/LoginForm'
 import T from '@/components/T'
@@ -8,6 +9,8 @@ export const metadata = {
   title: 'Sign In',
   description:
     'Sign in to your Sabka Adhikar account to report welfare grievances, verify documents and access government schemes and community support.',
+  alternates: { canonical: `${SITE_URL}/login` },
+  robots: { index: false, follow: true },
 }
 
 export default async function LoginPage() {

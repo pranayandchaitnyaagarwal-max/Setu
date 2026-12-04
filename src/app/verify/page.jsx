@@ -9,6 +9,7 @@ export const metadata = {
   description:
     'Securely verify your Aadhaar and identity documents on Sabka Adhikar to unlock welfare schemes, grievance redressal and direct benefit transfers.',
   alternates: { canonical: `${SITE_URL}/verify` },
+  robots: { index: false, follow: true },
 }
 
 export default async function VerifyPage() {

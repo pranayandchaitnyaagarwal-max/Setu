@@ -6,7 +6,7 @@ import {
 import SahayakChat from '@/components/SahayakChat'
 
 export const metadata = {
-  title: 'Support — Sabka Adhikar',
+  title: 'Help & Support',
   description:
     'Get help with Sabka Adhikar: chat with Sahayak, read answers to common questions about grievances, Aadhaar verification, welfare schemes, communities and languages.',
   keywords: ['Sabka Adhikar support', 'help', 'FAQ', 'how to file grievance', 'how to verify aadhaar', 'support chat'],
