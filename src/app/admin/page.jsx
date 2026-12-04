@@ -35,7 +35,7 @@ function BrandBar() {
       <div className="section-shell flex h-16 items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-950 text-sm font-bold text-white dark:bg-white dark:text-neutral-950">AS</span>
-          <span className="text-sm font-semibold tracking-tight">{tr('Adhikar Setu')}</span>
+          <span className="text-sm font-semibold tracking-tight">{tr('Sabka Adhikar')}</span>
         </Link>
         <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-400">Oversight Portal</span>
       </div>

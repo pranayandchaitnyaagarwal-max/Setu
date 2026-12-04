@@ -13,7 +13,7 @@ export default function Footer() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/logo.webp"
-          alt="Adhikar Setu"
+          alt="Sabka Adhikar"
           width={96}
           height={120}
           className="mx-auto mb-5 h-16 w-auto shrink-0"
@@ -42,7 +42,7 @@ export default function Footer() {
           <Link href="/login" className="hover:text-white/80">Sign In</Link>
         </nav>
         <p className="mt-6 text-xs text-white/30">
-          © {new Date().getFullYear()} {tr('Adhikar Setu')}. {tr('Built for public good.')}
+          © {new Date().getFullYear()} {tr('Sabka Adhikar')}. {tr('Built for public good.')}
         </p>
         <p className="mt-3 text-xs font-medium text-white/50">
           Created by Dhairyash Singh, Pranay Agarwal &amp; Avyan Tejas

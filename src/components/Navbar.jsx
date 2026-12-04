@@ -61,10 +61,10 @@ export default function Navbar() {
           >
             <PanelLeftOpen size={20} aria-hidden="true" />
           </button>
-          <Link href="/" aria-label={tr('Adhikar Setu') + ' home'} className="flex items-center gap-2.5" onClick={() => setMenuOpen(false)}>
+          <Link href="/" aria-label={tr('Sabka Adhikar') + ' home'} className="flex items-center gap-2.5" onClick={() => setMenuOpen(false)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.webp" alt={tr('Adhikar Setu')} width={96} height={120} className="h-12 w-auto shrink-0" />
-            <span className="text-[17px] font-semibold tracking-tight">{tr('Adhikar Setu')}</span>
+            <img src="/logo.webp" alt={tr('Sabka Adhikar')} width={96} height={120} className="h-12 w-auto shrink-0" />
+            <span className="text-[17px] font-semibold tracking-tight">{tr('Sabka Adhikar')}</span>
           </Link>
         </div>
 

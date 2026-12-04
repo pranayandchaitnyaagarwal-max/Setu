@@ -9,7 +9,7 @@ describe('isUserId (opaque id vs display name)', () => {
   it('rejects display names', () => {
     expect(isUserId('Sunita Verma')).toBe(false)
     expect(isUserId('Rajesh')).toBe(false)
-    expect(isUserId('demo@adhiksetu.in')).toBe(false)
+    expect(isUserId('demo@sabkaadhikar.com')).toBe(false)
   })
 })
 

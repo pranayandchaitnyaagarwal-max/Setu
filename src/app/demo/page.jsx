@@ -5,9 +5,9 @@ import DemoView from '@/components/DemoView'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'Interactive Demo | Adhikar Setu',
+  title: 'Interactive Demo | Sabka Adhikar',
   description:
-    'Explore every feature of Adhikar Setu — grievance reporting, AI categorisation, welfare communities (Peer Connect), Aadhaar e-KYC, schemes and India-only location validation. Sample environment, no real data.',
+    'Explore every feature of Sabka Adhikar — grievance reporting, AI categorisation, welfare communities (Peer Connect), Aadhaar e-KYC, schemes and India-only location validation. Sample environment, no real data.',
   robots: { index: false, follow: false },
 }
 

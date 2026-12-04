@@ -1,10 +1,10 @@
-// Adhikar Setu service worker — minimal offline shell.
+// Sabka Adhikar service worker — minimal offline shell.
 //
 // Privacy note: the cache only stores app shell assets (the worker script
 // itself) and an offline placeholder page. No analytics, no tracking, and no
 // API responses (which can contain signed tokens) are ever cached.
 
-const CACHE_NAME = 'adhikar-setu-shell-v1'
+const CACHE_NAME = 'sabka-adhikar-shell-v2'
 const OFFLINE_URL = '/offline.html'
 
 self.addEventListener('install', (event) => {

@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/siteUrl'
 import Hero from '@/components/Hero'
 import WhySetu from '@/components/WhySetu'
 import SchemeLinks from '@/components/SchemeLinks'
@@ -5,12 +6,10 @@ import BentoGrid from '@/components/BentoGrid'
 import PolicyCaseStudies from '@/components/PolicyCaseStudies'
 import Oversight from '@/components/Oversight'
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://sabka-adhikar.vercel.app'
-
 export const metadata = {
-  title: 'Adhikar Setu — Welfare Governance. Every Citizen. Every Right.',
+  title: 'Sabka Adhikar — Welfare Governance. Every Citizen. Every Right.',
   description:
-    'Adhikar Setu is a secure, multilingual, citizen-first platform for welfare governance. Report grievances, verify Aadhaar documents, check eligibility for government schemes, and get community help in your own language.',
+    'Sabka Adhikar is a secure, multilingual, citizen-first platform for welfare governance. Report grievances, verify Aadhaar documents, check eligibility for government schemes, and get community help in your own language.',
 }
 
 function JsonLd() {
@@ -18,8 +17,8 @@ function JsonLd() {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': `${SITE_URL}/#organization`,
-    name: 'Adhikar Setu',
-    alternateName: ['AdhikarSetu', 'Sabka Adhikar', 'अधिकार सेतु'],
+    name: 'Sabka Adhikar',
+    alternateName: ['SabkaAdhikar', 'Adhikar Setu', 'सबका अधिकार'],
     url: SITE_URL,
     logo: `${SITE_URL}/logo.png`,
     image: `${SITE_URL}/og-image.png`,
@@ -35,7 +34,7 @@ function JsonLd() {
     slogan: 'Sabka adhikar, ek hi setu.',
     areaServed: { '@type': 'Country', name: 'India' },
     // The only external property we control. This is what lets search engines
-    // tell this Adhikar Setu apart from unrelated projects using the same name.
+    // tell this Sabka Adhikar apart from unrelated projects using the same name.
     sameAs: ['https://github.com/pranayandchaitnyaagarwal-max/Setu'],
     contactPoint: {
       '@type': 'ContactPoint',
@@ -49,7 +48,7 @@ function JsonLd() {
   const webSite = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'Adhikar Setu',
+    name: 'Sabka Adhikar',
     url: SITE_URL,
     description: 'Welfare governance for every citizen.',
     publisher: { '@id': `${SITE_URL}/#organization` },

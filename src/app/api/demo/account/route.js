@@ -12,7 +12,7 @@ import { adminPassword } from '@/lib/adminAccess'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-const DEMO_EMAIL = 'demo@adhiksetu.in'
+const DEMO_EMAIL = 'demo@sabkaadhikar.com'
 const DEMO_NAME = 'Demo Citizen'
 
 export async function POST() {
@@ -31,7 +31,7 @@ export async function POST() {
         create: {
           email: DEMO_EMAIL,
           name: DEMO_NAME,
-          image: 'https://i.pravatar.cc/150?u=demo@adhiksetu.in',
+          image: 'https://i.pravatar.cc/150?u=demo@sabkaadhikar.com',
           isAadhaarVerified: true,
           aadhaarLastFour: '0000',
         },

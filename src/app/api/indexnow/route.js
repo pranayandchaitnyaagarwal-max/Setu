@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/siteUrl'
 // IndexNow submission for Bing, DuckDuckGo and other participating engines.
 //
 // Google ignores IndexNow, so this does not replace Search Console; it is a
@@ -10,7 +11,6 @@ import { guides } from '@/lib/guideData'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://sabka-adhikar.vercel.app'
 const KEY = 'a7f3c9e2b8d14f60a1c3e5d7b9f20486'
 
 function sitemapUrls() {

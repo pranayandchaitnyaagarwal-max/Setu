@@ -18,7 +18,7 @@ const KEYWORDS = {
   community: ['community', 'peer', 'group', 'join', 'chat', 'sath', 'doston', 'forum', 'message', 'sena'],
   location: ['location', 'india', 'pin code', 'pincode', 'district', 'state', 'jagah', 'city', 'village', 'gaon', 'mohalla', 'ward'],
   help: ['help', 'what can you do', 'how do i', 'kya kar sakte', 'options', 'guide', 'suggest', 'menu'],
-  site: ['what is adhikar setu', 'what does this site do', 'what does this website do', 'what is this site', 'how does this app work', 'about the site', 'about adhikar', 'about this website', 'features', 'what can i do here', 'what does this app do', 'what is the website', 'ye website', 'website kya', 'app kya hai', 'platform', 'what are the pages', 'sections'],
+  site: ['what is sabka adhikar', 'sabka adhikar', 'what is adhikar setu', 'what does this site do', 'what does this website do', 'what is this site', 'how does this app work', 'about the site', 'about adhikar', 'about this website', 'features', 'what can i do here', 'what does this app do', 'what is the website', 'ye website', 'website kya', 'app kya hai', 'platform', 'what are the pages', 'sections'],
   demo: ['demo', 'sandbox', 'try it', 'try the app', 'before signing', 'without signing', 'sample data', 'practice', 'pretend'],
   upload: ['upload', 'photo', 'image', 'file', 'attach', 'attachment', 'size', '1 gb', 'gb', 'mb', 'megabyte', 'gigabyte', 'document', 'share file', 'picture', 'send photo'],
   languages: ['language', 'languages', 'hindi', 'tamil', 'bengali', 'marathi', 'urdu', 'telugu', 'kannada', 'punjabi', 'gujarati', 'malayalam', 'assamese', 'odiya', 'odia', 'translate', 'change language', 'switch language'],

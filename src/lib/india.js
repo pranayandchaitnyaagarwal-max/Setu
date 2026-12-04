@@ -80,6 +80,6 @@ export function countryCodeFromGeo(data) {
 
 // Message shown when a picked/entered location is not inside India.
 export const NOT_IN_INDIA_MSG =
-  'This location is not in India. For now, Adhikar Setu only accepts locations within India.'
+  'This location is not in India. For now, Sabka Adhikar only accepts locations within India.'
 
 

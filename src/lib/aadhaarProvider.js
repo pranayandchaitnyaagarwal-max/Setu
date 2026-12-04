@@ -39,9 +39,9 @@ export async function initiateOtp({ aadhaar, email }) {
   if (email && emailConfigured()) {
     await sendEmail({
       to: email,
-      subject: 'Adhikar Setu — Aadhaar OTP Verification',
+      subject: 'Sabka Adhikar — Aadhaar OTP Verification',
       text:
-        `Your Adhikar Setu Aadhaar verification OTP is ${otp}. It is valid for 5 minutes. ` +
+        `Your Sabka Adhikar Aadhaar verification OTP is ${otp}. It is valid for 5 minutes. ` +
         `Do not share it with anyone.\n\n` +
         `(In production, UIDAI delivers this OTP by SMS to the mobile number linked ` +
         `with your Aadhaar. This demo emails it to you for free testing.)`,

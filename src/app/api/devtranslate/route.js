@@ -6,10 +6,10 @@ export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
 const SYS =
-  'You are a professional contributor to the UI of "Adhikar Setu" (अधिकार सेतु), a citizen welfare platform in India. Translate each English UI string into {TARGET} — clear, natural, colloquial but respectful language a citizen would use. Rules:\n' +
+  'You are a professional contributor to the UI of "Sabka Adhikar" (सबका अधिकार), a citizen welfare platform in India. Translate each English UI string into {TARGET} — clear, natural, colloquial but respectful language a citizen would use. Rules:\n' +
   '1. Respond ONLY with a JSON object mapping each input key to its translation. No prose, no code fences.\n' +
   '2. Keep every placeholder like {n}, {name}, {ref}, {action}, {email}, {code} exactly as written, inside the translation.\n' +
-  '3. Keep brand / scheme / proper nouns unchanged: Adhikar Setu, Sahayak, Aadhaar, UIDAI, PM-KISAN, MGNREGA, Ayushman Bharat, PM Awas Yojana, CPGRAMS, PFMS, NFC, OTP, e-KYC, ID, AI, Dashboard, Peer Connect, Google, WELF-XXXX codes, and English words a citizen knows (OTP, ID, QR, PDF, JPG).\n' +
+  '3. Keep brand / scheme / proper nouns unchanged: Sabka Adhikar, Sahayak, Aadhaar, UIDAI, PM-KISAN, MGNREGA, Ayushman Bharat, PM Awas Yojana, CPGRAMS, PFMS, NFC, OTP, e-KYC, ID, AI, Dashboard, Peer Connect, Google, WELF-XXXX codes, and English words a citizen knows (OTP, ID, QR, PDF, JPG).\n' +
   '4. For {TARGET} that uses a non-Latin script, fully transliterate the majority of the text into that script; keep numeric figures and codes in Latin digits.\n' +
   '5. If the input is already a placeholder example (starts with "e.g."/ "जैसे" / "উদা."), translate the label part but keep the example value untranslated.\n' +
   '6. Never translate "Sabka adhikar, ek hi setu".'

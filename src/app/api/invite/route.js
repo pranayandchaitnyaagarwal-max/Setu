@@ -24,7 +24,7 @@ export async function POST(req) {
   const emails = Array.isArray(body.emails)
     ? body.emails.map((e) => String(e || '').trim().toLowerCase()).filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))
     : []
-  let groupName = String(body.groupName || '').trim().slice(0, 120) || 'Adhikar Setu community'
+  let groupName = String(body.groupName || '').trim().slice(0, 120) || 'Sabka Adhikar community'
   let inviteLink = String(body.inviteLink || '').trim()
   // Who is sending the invitation — shown in the email so the recipient knows
   // who invited them and why the message is legitimate.
@@ -39,21 +39,21 @@ export async function POST(req) {
     return NextResponse.json({ error: 'Invite link must be a valid http(s) URL.' }, { status: 400 })
   }
 
-  const subject = `${inviter} invited you to the “${groupName}” community on Adhikar Setu`
-  const text = `${inviter} has invited you to be a part of the “${groupName}” group in Adhikar Setu.
+  const subject = `${inviter} invited you to the “${groupName}” community on Sabka Adhikar`
+  const text = `${inviter} has invited you to be a part of the “${groupName}” group in Sabka Adhikar.
 
-Adhikar Setu is a citizen platform for welfare accountability. Join the conversation here:
+Sabka Adhikar is a citizen platform for welfare accountability. Join the conversation here:
 ${inviteLink}
 
 If you weren't expecting this invitation, you can ignore this email.`
   const html = `
     <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;border:1px solid #e5e7eb;border-radius:12px">
-      <h2 style="color:#0f172a;margin:0 0 8px">Adhikar Setu</h2>
+      <h2 style="color:#0f172a;margin:0 0 8px">Sabka Adhikar</h2>
       <p style="color:#334155;line-height:1.6">
         <strong>${escapeHtml(inviter)}</strong> has invited you to be a part of the
-        <strong>“${escapeHtml(groupName)}”</strong> group in Adhikar Setu.
+        <strong>“${escapeHtml(groupName)}”</strong> group in Sabka Adhikar.
       </p>
-      <p style="color:#334155;line-height:1.6">Adhikar Setu is a secure, multilingual citizen platform for welfare accountability — report grievances, verify documents and get community help.</p>
+      <p style="color:#334155;line-height:1.6">Sabka Adhikar is a secure, multilingual citizen platform for welfare accountability — report grievances, verify documents and get community help.</p>
       <p style="margin:20px 0">
         <a href="${escapeHtml(inviteLink)}" style="background:#0f172a;color:#ffffff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600">Join the community</a>
       </p>

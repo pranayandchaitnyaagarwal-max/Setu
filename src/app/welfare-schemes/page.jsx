@@ -1,12 +1,11 @@
+import { SITE_URL } from '@/lib/siteUrl'
 import Link from 'next/link'
 import { ArrowRight, BadgeCheck, Landmark, ShieldCheck, Sparkles } from 'lucide-react'
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://sabka-adhikar.vercel.app'
 
 export const metadata = {
   title: 'Government Welfare Schemes in India — Eligibility & How to Apply',
   description:
-    'Learn about government welfare schemes in India — PM-KISAN, PM Awas Yojana, Ayushman Bharat, MGNREGA, PDS ration and more. Check how welfare benefits are delivered to citizens through Adhikar Setu.',
+    'Learn about government welfare schemes in India — PM-KISAN, PM Awas Yojana, Ayushman Bharat, MGNREGA, PDS ration and more. Check how welfare benefits are delivered to citizens through Sabka Adhikar.',
   keywords: [
     'government welfare schemes India', 'PM-KISAN', 'PM Awas Yojana eligibility',
     'Ayushman Bharat', 'MGNREGA', 'PDS ration card', 'direct benefit transfer',
@@ -15,7 +14,7 @@ export const metadata = {
   openGraph: {
     title: 'Government Welfare Schemes in India — Eligibility & How to Apply',
     description:
-      'PM-KISAN, PM Awas Yojana, Ayushman Bharat, MGNREGA, PDS ration and more — how they work and how Adhikar Setu helps citizens access them.',
+      'PM-KISAN, PM Awas Yojana, Ayushman Bharat, MGNREGA, PDS ration and more — how they work and how Sabka Adhikar helps citizens access them.',
     url: `${SITE_URL}/welfare-schemes`,
     type: 'website',
     images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630 }],
@@ -44,9 +43,9 @@ export default function WelfareSchemesPage() {
   ]
 
   const faq = [
-    { q: 'What is Adhikar Setu?', a: 'Adhikar Setu is a secure, multilingual citizen-first platform for welfare governance in India. It helps citizens report grievances, verify documents like Aadhaar, check welfare eligibility and connect with community support in their own language.' },
-    { q: 'How do I check my eligibility for a welfare scheme?', a: 'On Adhikar Setu you can report a grievance or query about any scheme and our platform connects you with the right community and guidance. Identity verification (Aadhaar e-KYC) unlocks access to verified citizen services.' },
-    { q: 'Are these schemes the same as the official government portals?', a: 'Yes. Adhikar Setu explains and helps you access central and state welfare schemes. The official eligibility rules are set by the respective government departments and the UIDAI must issue your identity documents.' },
+    { q: 'What is Sabka Adhikar?', a: 'Sabka Adhikar is a secure, multilingual citizen-first platform for welfare governance in India. It helps citizens report grievances, verify documents like Aadhaar, check welfare eligibility and connect with community support in their own language.' },
+    { q: 'How do I check my eligibility for a welfare scheme?', a: 'On Sabka Adhikar you can report a grievance or query about any scheme and our platform connects you with the right community and guidance. Identity verification (Aadhaar e-KYC) unlocks access to verified citizen services.' },
+    { q: 'Are these schemes the same as the official government portals?', a: 'Yes. Sabka Adhikar explains and helps you access central and state welfare schemes. The official eligibility rules are set by the respective government departments and the UIDAI must issue your identity documents.' },
   ]
 
   const jsonLd = {
@@ -88,7 +87,7 @@ export default function WelfareSchemesPage() {
           </h1>
           <p className="mt-4 text-lg text-neutral-600 dark:text-neutral-300">
             A plain-English guide to India&apos;s major central welfare schemes — what they are, who they
-            are for, and how citizens access benefits through Adhikar Setu.
+            are for, and how citizens access benefits through Sabka Adhikar.
           </p>
         </header>
 
@@ -117,7 +116,7 @@ export default function WelfareSchemesPage() {
         </section>
 
         <section className="mt-10">
-          <h2 className="text-2xl font-bold">How Adhikar Setu helps citizens</h2>
+          <h2 className="text-2xl font-bold">How Sabka Adhikar helps citizens</h2>
           <div className="mt-4 space-y-3">
             {[
               { icon: BadgeCheck, t: 'Verify identity safely', d: 'Upload your official Offline e-KYC Aadhaar XML. The UIDAI digital signature is verified every time.' },

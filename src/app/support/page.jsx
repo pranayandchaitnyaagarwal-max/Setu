@@ -1,18 +1,17 @@
+import { SITE_URL } from '@/lib/siteUrl'
 import Link from 'next/link'
 import {
   ArrowRight, BookOpen, CheckCheck, FileQuestion, Languages, LifeBuoy, LockKeyhole, MessageCircleQuestion, Send,
 } from 'lucide-react'
 import SahayakChat from '@/components/SahayakChat'
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://sabka-adhikar.vercel.app'
-
 export const metadata = {
-  title: 'Support — Adhikar Setu',
+  title: 'Support — Sabka Adhikar',
   description:
-    'Get help with Adhikar Setu: chat with Sahayak, read answers to common questions about grievances, Aadhaar verification, welfare schemes, communities and languages.',
-  keywords: ['Adhikar Setu support', 'help', 'FAQ', 'how to file grievance', 'how to verify aadhaar', 'support chat'],
+    'Get help with Sabka Adhikar: chat with Sahayak, read answers to common questions about grievances, Aadhaar verification, welfare schemes, communities and languages.',
+  keywords: ['Sabka Adhikar support', 'help', 'FAQ', 'how to file grievance', 'how to verify aadhaar', 'support chat'],
   openGraph: {
-    title: 'Support — Adhikar Setu',
+    title: 'Support — Sabka Adhikar',
     description: 'Chat with Sahayak and get answers to common questions about grievances, verification and welfare schemes.',
     url: `${SITE_URL}/support`,
     type: 'website',
@@ -38,19 +37,19 @@ export default function SupportPage() {
     {
       icon: LockKeyhole,
       q: 'How do I verify my Aadhaar?',
-      a: 'On the Aadhaar Verification page you upload your off-line e-KYC XML file. Adhikar Setu checks UIDAI’s real digital signature — a hand-typed or modified XML is rejected. Numbers are always shown masked, and your data stays private.',
+      a: 'On the Aadhaar Verification page you upload your off-line e-KYC XML file. Sabka Adhikar checks UIDAI’s real digital signature — a hand-typed or modified XML is rejected. Numbers are always shown masked, and your data stays private.',
       links: [{ href: '/aadhaar-ekyc', label: 'Verify Aadhaar' }],
     },
     {
       icon: Languages,
       q: 'How do I change the language?',
-      a: 'Open Settings from your dashboard, or use the language menu in the top bar. Adhikar Setu supports 50 Indian languages plus English — Sahayak will answer in the language you use.',
+      a: 'Open Settings from your dashboard, or use the language menu in the top bar. Sabka Adhikar supports 50 Indian languages plus English — Sahayak will answer in the language you use.',
       links: [{ href: '/dashboard/settings', label: 'Open settings' }],
     },
     {
       icon: CheckCheck,
-      q: 'Is Adhikar Setu free and official?',
-      a: 'Yes, it is completely free. Adhikar Setu is an independent citizen project created by three students — Dhairyash Singh, Pranay Agarwal and Avyan Tejas. It is not a government website and does not disburse payments, but it guides you through official schemes and verified services.',
+      q: 'Is Sabka Adhikar free and official?',
+      a: 'Yes, it is completely free. Sabka Adhikar is an independent citizen project created by three students — Dhairyash Singh, Pranay Agarwal and Avyan Tejas. It is not a government website and does not disburse payments, but it guides you through official schemes and verified services.',
       links: [{ href: '/feedback', label: 'Share feedback' }],
     },
     {

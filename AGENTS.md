@@ -1,4 +1,4 @@
-# Adhikar Setu — agent notes
+# Sabka Adhikar — agent notes
 
 ## Standing instructions
 
@@ -13,7 +13,7 @@
 ## Project facts
 
 - Next.js 14 App Router app in `welfare-next-app/`.
-- Canonical host: `https://sabka-adhikar.vercel.app` (`SITE_URL` /
+- Canonical host: `https://sabkaadhikar.com` (`SITE_URL` /
   `NEXT_PUBLIC_SITE_URL`). `setu-liard.vercel.app` 308-redirects to it.
 - Repo: `pranayandchaitnyaagarwal-max/Setu`. Push to `master` and `master:main`.
 - Deploys go through GitHub push; the Vercel MCP/CLI is not authorised for this
@@ -26,7 +26,7 @@
   `$env:DATABASE_URL="postgresql://user:pass@localhost:5432/setu"; npm run build`
 - The service worker only registers in production (`layout.jsx`). In dev it is
   off, so chunks are never stale. If a browser profile still has the old
-  worker, unregister it and clear `adhikar-setu-shell-v1`.
+  worker, unregister it and clear `sabka-adhikar-shell-v2`.
 - Headless Chrome helpers live in `%TEMP%` (`cdp-shot.mjs`, `cdp-eval.mjs`).
   Use a dedicated `--user-data-dir` and never kill all `chrome.exe`.
 
@@ -40,5 +40,5 @@
 - Official onboarding: mailbox OTP → automated confidence → moderator confirms
   the posting → six-month re-verification. Never grant write access on the
   strength of an email address alone.
-- `/demotesting` provisions one shared demo citizen (`demo@adhiksetu.in`) with
+- `/demotesting` provisions one shared demo citizen (`demo@sabkaadhikar.com`) with
   full access. It is unlinked and `noindex`.

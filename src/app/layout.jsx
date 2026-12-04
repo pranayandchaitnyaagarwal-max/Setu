@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/siteUrl'
 import './globals.css'
 import Providers from '@/components/Providers'
 import Navbar from '@/components/Navbar'
@@ -6,38 +7,37 @@ import DashboardSidebarHost from '@/components/DashboardSidebarHost'
 import AnalyticsBeacon from '@/components/AnalyticsBeacon'
 import SupportChat from '@/components/SupportChat'
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://sabka-adhikar.vercel.app'
-const SITE_NAME = 'Adhikar Setu'
+const SITE_NAME = 'Sabka Adhikar'
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Adhikar Setu — Welfare Governance. Every Citizen. Every Right.',
+    default: 'Sabka Adhikar — Welfare Governance. Every Citizen. Every Right.',
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    'Adhikar Setu is a secure, multilingual, citizen-first digital platform for welfare governance. Report grievances, verify documents (Aadhaar), check welfare schemes, and get community help — all in your own language. Sabka adhikar, ek hi setu.',
+    'Sabka Adhikar is a secure, multilingual, citizen-first digital platform for welfare governance. Report grievances, verify documents (Aadhaar), check welfare schemes, and get community help — all in your own language. Sabka adhikar, ek hi setu.',
   keywords: [
-    'Adhikar Setu', 'welfare governance India', 'government scheme India',
+    'Sabka Adhikar', 'welfare governance India', 'government scheme India',
     'grievance redressal', 'Aadhaar verification', 'welfare eligibility check',
     'citizen services app', 'PM scheme', 'direct benefit transfer', 'PDS ration card',
     'pension scheme', 'rural development', 'welfare app India', 'setu app',
   ],
-  authors: [{ name: 'Adhikar Setu Team' }],
+  authors: [{ name: 'Sabka Adhikar Team' }],
   creator: 'Dhairyash Singh, Avyan Tejas & Pranay Agarwal',
   openGraph: {
     type: 'website',
     locale: 'en_IN',
     siteName: SITE_NAME,
-    title: 'Adhikar Setu — Welfare Governance. Every Citizen. Every Right.',
+    title: 'Sabka Adhikar — Welfare Governance. Every Citizen. Every Right.',
     description:
       'Report grievances, verify documents, and access welfare schemes in your own language. Sabka adhikar, ek hi setu.',
     url: SITE_URL,
-    images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630, alt: 'Adhikar Setu — Welfare Governance for every citizen' }],
+    images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630, alt: 'Sabka Adhikar — Welfare Governance for every citizen' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Adhikar Setu — Welfare Governance. Every Citizen. Every Right.',
+    title: 'Sabka Adhikar — Welfare Governance. Every Citizen. Every Right.',
     description:
       'Report grievances, verify documents, and access welfare schemes in your own language. Sabka adhikar, ek hi setu.',
     images: [`${SITE_URL}/og-image.png`],

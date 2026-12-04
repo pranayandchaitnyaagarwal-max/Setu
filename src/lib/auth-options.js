@@ -72,12 +72,12 @@ export const authOptions = {
         let email = String(credentials?.email || '').trim().toLowerCase()
         const password = String(credentials.password || '')
         // In demo mode, fall back to a default demo account when none supplied.
-        if (!email && demo) email = 'demo@adhiksetu.in'
+        if (!email && demo) email = 'demo@sabkaadhikar.com'
         // The single shared demo account is provisioned by /api/demo/account.
         // It is the only address allowed to skip the password step, and it
         // still has to present a valid OTP token, so this is not a general
         // password bypass.
-        const isDemoAccount = email === 'demo@adhiksetu.in'
+        const isDemoAccount = email === 'demo@sabkaadhikar.com'
         // Two-step sign-in: the caller must first complete the OTP step and pass
         // the short-lived signed token back here. Without it we refuse, so a
         // password alone is never enough to sign in. Applies in demo mode too

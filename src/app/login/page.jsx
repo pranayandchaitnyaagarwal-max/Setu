@@ -7,7 +7,7 @@ import RtText from '@/components/RtText'
 export const metadata = {
   title: 'Sign In',
   description:
-    'Sign in to your Adhikar Setu account to report welfare grievances, verify documents and access government schemes and community support.',
+    'Sign in to your Sabka Adhikar account to report welfare grievances, verify documents and access government schemes and community support.',
 }
 
 export default async function LoginPage() {

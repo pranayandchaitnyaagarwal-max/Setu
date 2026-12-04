@@ -113,7 +113,7 @@ export async function POST(req) {
     const { isPointInIndia } = await import('@/lib/india')
     if (!isPointInIndia(Number(lat), Number(lng))) {
       return NextResponse.json(
-        { error: 'This location is not in India. For now, Adhikar Setu only accepts locations within India.' },
+        { error: 'This location is not in India. For now, Sabka Adhikar only accepts locations within India.' },
         { status: 400 }
       )
     }

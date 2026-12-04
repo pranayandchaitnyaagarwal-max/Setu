@@ -41,7 +41,7 @@ export default function WhySetu() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo.webp"
-                alt="Adhikar Setu logo — the bridge to rights"
+                alt="Sabka Adhikar logo — the bridge to rights"
                 width={400}
                 height={500}
                 className="mx-auto h-64 w-auto object-contain drop-shadow-2xl sm:h-80 lg:h-96"

@@ -1,14 +1,13 @@
+import { SITE_URL } from '@/lib/siteUrl'
 import { redirect } from 'next/navigation'
 import VerifyFlow from '@/components/VerifyFlow'
 
 export const dynamic = 'force-dynamic'
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://sabka-adhikar.vercel.app'
-
 export const metadata = {
   title: 'Verify Your Aadhaar & Documents',
   description:
-    'Securely verify your Aadhaar and identity documents on Adhikar Setu to unlock welfare schemes, grievance redressal and direct benefit transfers.',
+    'Securely verify your Aadhaar and identity documents on Sabka Adhikar to unlock welfare schemes, grievance redressal and direct benefit transfers.',
   alternates: { canonical: `${SITE_URL}/verify` },
 }
 

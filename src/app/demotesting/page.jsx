@@ -3,9 +3,9 @@ import DemoAccountBoot from '@/components/DemoAccountBoot'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'Demo Account | Adhikar Setu',
+  title: 'Demo Account | Sabka Adhikar',
   description:
-    'Open a fully provisioned Adhikar Setu demo account: grievances, communities, Aadhaar e-KYC, welfare schemes and the oversight portal.',
+    'Open a fully provisioned Sabka Adhikar demo account: grievances, communities, Aadhaar e-KYC, welfare schemes and the oversight portal.',
   robots: { index: false, follow: false },
 }
 

@@ -1,14 +1,13 @@
+import { SITE_URL } from '@/lib/siteUrl'
 import ErrorBoundary from '@/components/ErrorBoundary'
 import PeerConnect from '@/components/PeerConnect'
 
 export const dynamic = 'force-dynamic'
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://sabka-adhikar.vercel.app'
-
 export const metadata = {
   title: 'Citizen Communities',
   description:
-    'Join public citizen communities on Adhikar Setu to discuss welfare issues, share local problems and find community help on government schemes.',
+    'Join public citizen communities on Sabka Adhikar to discuss welfare issues, share local problems and find community help on government schemes.',
   alternates: { canonical: `${SITE_URL}/communities` },
 }
 

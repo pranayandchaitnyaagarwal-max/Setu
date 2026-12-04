@@ -1,12 +1,11 @@
+import { SITE_URL } from '@/lib/siteUrl'
 import Link from 'next/link'
 import { ArrowRight, Download, FileText, ShieldCheck } from 'lucide-react'
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://sabka-adhikar.vercel.app'
 
 export const metadata = {
   title: 'Aadhaar e-KYC: Download & Verify Your Offline e-KYC XML',
   description:
-    'Step-by-step guide to download your Aadhaar Offline e-KYC XML from myAadhaar and verify it. Adhikar Setu checks UIDAI digital signature — tampered files are rejected automatically.',
+    'Step-by-step guide to download your Aadhaar Offline e-KYC XML from myAadhaar and verify it. Sabka Adhikar checks UIDAI digital signature — tampered files are rejected automatically.',
   keywords: [
     'Aadhaar e-KYC', 'download offline e-KYC XML', 'offlineaadhaar.xml', 'myAadhaar',
     'verify Aadhaar online', 'Aadhaar XML signature', 'UIDAI offline e-KYC',
@@ -36,7 +35,7 @@ export default function AadhaarEkycPage() {
     'On the dashboard, click "Download Offline e-KYC" (also called Offline eKYC data).',
     'Set a 4-digit share code (any four digits, keep it safe) and click "Get XML".',
     'Download the generated file — it is named offlineaadhaar.xml.',
-    'Upload that exact file on the Adhikar Setu Verify page. Your data never leaves your hands.',
+    'Upload that exact file on the Sabka Adhikar Verify page. Your data never leaves your hands.',
   ]
 
   const jsonLd = {
@@ -71,7 +70,7 @@ export default function AadhaarEkycPage() {
           <h1 className="mt-3 text-balance text-3xl font-bold tracking-tight sm:text-5xl">Aadhaar e-KYC: Download &amp; Verify Your XML</h1>
           <p className="mt-4 text-lg text-neutral-600 dark:text-neutral-300">
             Aadhaar Offline e-KYC lets you verify your identity without sharing your full Aadhaar
-            number. You download a digitally signed XML and Adhikar Setu verifies UIDAI&apos;s signature.
+            number. You download a digitally signed XML and Sabka Adhikar verifies UIDAI&apos;s signature.
           </p>
         </header>
 
@@ -91,7 +90,7 @@ export default function AadhaarEkycPage() {
             <div>
               <h2 className="text-lg font-bold text-green-800 dark:text-green-300">Digital signature is checked every time</h2>
               <p className="mt-1 text-sm text-neutral-700 dark:text-neutral-300">
-                Adhikar Setu verifies the XML-DSig signature against UIDAI&apos;s official public key.
+                Sabka Adhikar verifies the XML-DSig signature against UIDAI&apos;s official public key.
                 If the file has been edited, tampered with or is not a genuine UIDAI document, the
                 signature check fails and the file is <b>automatically rejected</b>. You can never
                 pass a forged or altered e-KYC file.

@@ -1,21 +1,20 @@
+import { SITE_URL } from '@/lib/siteUrl'
 import Link from 'next/link'
 import { ArrowRight, CheckCircle2, FileText, ShieldCheck, Timer } from 'lucide-react'
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://sabka-adhikar.vercel.app'
 
 export const metadata = {
   title: 'Grievance Redressal in India — How to Report a Government Problem',
   description:
-    'How to register and track a public grievance in India. Report pension, water, roads, ration, electricity and other government issues easily in your language with Adhikar Setu — get a tracking ID and community support.',
+    'How to register and track a public grievance in India. Report pension, water, roads, ration, electricity and other government issues easily in your language with Sabka Adhikar — get a tracking ID and community support.',
   keywords: [
     'grievance redressal India', 'report government problem', 'register grievance online',
     'public grievance', 'CMO grievance', 'pension complaint', 'ration card complaint',
-    'track grievance status', 'Adhikar Setu grievance',
+    'track grievance status', 'Sabka Adhikar grievance',
   ],
   openGraph: {
     title: 'Grievance Redressal in India — How to Report a Government Problem',
     description:
-      'Report pension, water, roads, ration and electricity problems in your own language, get a tracking ID and community support with Adhikar Setu.',
+      'Report pension, water, roads, ration and electricity problems in your own language, get a tracking ID and community support with Sabka Adhikar.',
     url: `${SITE_URL}/grievance-redressal`,
     type: 'website',
     images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630 }],
@@ -34,7 +33,7 @@ export const metadata = {
 export default function GrievanceRedressalPage() {
   const steps = [
     { n: '1', icon: FileText, t: 'Describe your problem', d: 'Type your issue in any language — for example “My pension payment is delayed for 3 months”.' },
-    { n: '2', icon: SparkleIcon, t: 'AI categorises it', d: 'Adhikar Setu automatically sorts your grievance into the right category, like Pension or Water Supply.' },
+    { n: '2', icon: SparkleIcon, t: 'AI categorises it', d: 'Sabka Adhikar automatically sorts your grievance into the right category, like Pension or Water Supply.' },
     { n: '3', icon: Timer, t: 'Get a tracking ID', d: 'You receive a unique tracking ID to follow up on your case.' },
     { n: '4', icon: ShieldCheck, t: 'Community support', d: 'You can join a community of citizens facing the same issue for shared help and pressure.' },
   ]

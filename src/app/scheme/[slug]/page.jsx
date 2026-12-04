@@ -102,7 +102,7 @@ export default function SchemeGuidePage({ params }) {
         <section className="mt-10 rounded-2xl bg-neutral-950 p-6 text-white dark:border dark:border-white/10">
           <h2 className="text-xl font-bold">Facing a problem with {guide.name}?</h2>
           <p className="mt-2 text-sm text-white/80">
-            Report the issue on Adhikar Setu — get a tracking ID, AI help and community support, all in your own language.
+            Report the issue on Sabka Adhikar — get a tracking ID, AI help and community support, all in your own language.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Link href="/grievance-redressal"><span className="inline-flex items-center gap-2 rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold">How grievances work <ArrowRight size={15} /></span></Link>
@@ -125,7 +125,7 @@ export default function SchemeGuidePage({ params }) {
         </section>
 
         <section className="mt-10">
-          <h2 className="text-2xl font-bold">How Adhikar Setu helps</h2>
+          <h2 className="text-2xl font-bold">How Sabka Adhikar helps</h2>
           <div className="mt-4 space-y-3">
             {[
               { icon: BadgeCheck, t: 'Verify identity safely', d: 'Upload your official Offline e-KYC Aadhaar XML. The UIDAI digital signature is verified every time.' },

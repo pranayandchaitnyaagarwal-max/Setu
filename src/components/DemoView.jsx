@@ -45,7 +45,7 @@ import Oversight from '@/components/Oversight'
 /* India-only helpers (mirror of the real validation for the demo UI)  */
 /* ------------------------------------------------------------------ */
 const INDIA_BOUNDS = { minLat: 6.0, maxLat: 35.6, minLng: 68.0, maxLng: 97.5 }
-const NOT_IN_INDIA_MSG = 'This location is not in India. For now, Adhikar Setu only accepts locations within India.'
+const NOT_IN_INDIA_MSG = 'This location is not in India. For now, Sabka Adhikar only accepts locations within India.'
 function inIndiaBounds(lat, lng) {
   const la = Number(lat), ln = Number(lng)
   if (!Number.isFinite(la) || !Number.isFinite(ln)) return false
@@ -459,7 +459,7 @@ function PeerPage() {
                     {selected !== SAHAYAK_KEY && isAdmin && <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[9px] font-bold uppercase text-amber-700 dark:text-amber-300">Admin</span>}
                   </p>
                   <p className="truncate text-[11px] text-neutral-400">
-                    {selected === SAHAYAK_KEY ? 'Adhikar Setu AI assistant' : `${group?.members} members · ${(messages[selected] || []).length} messages`}
+                    {selected === SAHAYAK_KEY ? 'Sabka Adhikar AI assistant' : `${group?.members} members · ${(messages[selected] || []).length} messages`}
                   </p>
                 </div>
               </div>
@@ -779,7 +779,7 @@ function SuggestionsPage() {
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-neutral-950 text-white"><Lightbulb size={18} /></span>
             <div>
-              <h3 className="text-base font-bold">Share an idea for Adhikar Setu</h3>
+              <h3 className="text-base font-bold">Share an idea for Sabka Adhikar</h3>
               <p className="text-xs text-neutral-500">Submitted ideas are publicly visible and voted up by citizens.</p>
             </div>
           </div>
@@ -984,7 +984,7 @@ export default function DemoView() {
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-neutral-950 text-white dark:bg-white dark:text-neutral-950">
               <Sparkles size={15} />
             </span>
-            <span className="hidden text-sm font-bold sm:block">Adhikar Setu</span>
+            <span className="hidden text-sm font-bold sm:block">Sabka Adhikar</span>
           </button>
           <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300">Demo</span>
           <nav className="ml-auto flex gap-1 overflow-x-auto" aria-label="Demo site sections">

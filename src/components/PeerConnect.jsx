@@ -363,7 +363,7 @@ export default function PeerConnect({ userName, userId }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           emails,
-          groupName: selectedGroup?.name || 'Adhikar Setu community',
+          groupName: selectedGroup?.name || 'Sabka Adhikar community',
           inviteLink,
           inviter: myName,
         }),

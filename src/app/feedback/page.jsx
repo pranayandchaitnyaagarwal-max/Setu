@@ -1,16 +1,15 @@
+import { SITE_URL } from '@/lib/siteUrl'
 import Link from 'next/link'
 import { ArrowRight, CheckCircle2, Eye, MessagesSquare, Sparkles, Star } from 'lucide-react'
 import FeedbackForm from '@/components/FeedbackForm'
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://sabka-adhikar.vercel.app'
-
 export const metadata = {
-  title: 'Share Feedback — Adhikar Setu',
+  title: 'Share Feedback — Sabka Adhikar',
   description:
-    'Tell the Adhikar Setu team what works, what is broken and what to build next. Thank you for helping improve India’s citizen welfare platform.',
-  keywords: ['Adhikar Setu feedback', 'feedback', 'suggest a feature', 'report a problem', 'help improve the platform'],
+    'Tell the Sabka Adhikar team what works, what is broken and what to build next. Thank you for helping improve India’s citizen welfare platform.',
+  keywords: ['Sabka Adhikar feedback', 'feedback', 'suggest a feature', 'report a problem', 'help improve the platform'],
   openGraph: {
-    title: 'Share Feedback — Adhikar Setu',
+    title: 'Share Feedback — Sabka Adhikar',
     description: 'Tell the team what works, what is broken and what to build next.',
     url: `${SITE_URL}/feedback`,
     type: 'website',
@@ -42,7 +41,7 @@ export default function FeedbackPage() {
           <h1 className="mt-3 text-balance text-3xl font-bold tracking-tight sm:text-5xl">Share your feedback</h1>
           <p className="mt-4 text-lg text-neutral-600 dark:text-neutral-300">
             Found a bug, loved a feature, or wish a scheme was covered? Tell us — every message is read and shapes
-            what we build next for Adhikar Setu.
+            what we build next for Sabka Adhikar.
           </p>
         </header>
 

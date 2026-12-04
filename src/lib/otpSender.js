@@ -5,10 +5,10 @@
 let nodemailer
 
 // Mailboxes that are guaranteed not to exist (built-in demo citizens use
-// @welfare.gov.in / @adhiksetu.in). Sending to them always bounces with
+// @welfare.gov.in / @sabkaadhikar.com). Sending to them always bounces with
 // "address not found", so in demo mode we short-circuit delivery and surface
 // the code/flags instead of erroring.
-const DEMO_DOMAINS = ['welfare.gov.in', 'adhiksetu.in', 'adhikar-setu.example', 'example.com', 'test.com', 'localhost']
+const DEMO_DOMAINS = ['welfare.gov.in', 'sabkaadhikar.com', 'adhikar-setu.example', 'example.com', 'test.com', 'localhost']
 
 export function isDemoAddress(email) {
   const domain = String(email || '').split('@')[1]?.toLowerCase() || ''
@@ -47,7 +47,7 @@ export async function sendEmailResend({ to, subject, text, html }) {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: process.env.RESEND_FROM || 'Adhikar Setu <onboarding@resend.dev>',
+        from: process.env.RESEND_FROM || 'Sabka Adhikar <onboarding@resend.dev>',
         to,
         subject,
         text,
@@ -110,7 +110,7 @@ export async function sendEmail({ to, subject, text }) {
 // channel is 'sms' | 'email' | 'demo'.
 export async function deliverOtp({ phone, email, otp }) {
   const message =
-    `Your Adhikar Setu verification OTP is ${otp}. It is valid for 5 minutes. Do not share it with anyone.`
+    `Your Sabka Adhikar verification OTP is ${otp}. It is valid for 5 minutes. Do not share it with anyone.`
 
   // Fictional demo mailboxes have no real inbox (no MX), so real SMTP/Twilio
   // delivery would always bounce with "address not found". Surface the OTP to
@@ -131,7 +131,7 @@ export async function deliverOtp({ phone, email, otp }) {
   if (email && resendConfigured()) {
     const r = await sendEmailResend({
       to: email,
-      subject: 'Adhikar Setu OTP Verification',
+      subject: 'Sabka Adhikar OTP Verification',
       text: message,
     })
     if (r.ok) return { delivered: true, channel: 'email' }
@@ -140,7 +140,7 @@ export async function deliverOtp({ phone, email, otp }) {
     try {
       await sendEmail({
         to: email,
-        subject: 'Adhikar Setu OTP Verification',
+        subject: 'Sabka Adhikar OTP Verification',
         text: message,
       })
       return { delivered: true, channel: 'email' }
