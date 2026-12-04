@@ -278,9 +278,12 @@ export default function VoiceInput({
       if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null }
       if (mountedRef.current) setListening(false)
       // Ended without a result and without an error: the citizen paused too
-      // long or said nothing. Say so instead of silently doing nothing.
+      // long, said nothing, or the engine silently gave up. Rather than just
+      // reporting failure, hand off to the recorder so the attempt still has a
+      // chance of producing text.
       if (!deliveredRef.current && !errored && !cancelledRef.current && !fellBackRef.current && mountedRef.current) {
-        flash(ERROR_COPY['no-speech'], 3000)
+        fellBackRef.current = true
+        startServer()
       }
     }
 
@@ -292,8 +295,13 @@ export default function VoiceInput({
     }
   }
 
-  // Fallback path: record, downsample to 16 kHz mono WAV and let the server
-  // transcribe. Used when the browser has no speech engine or it fails.
+  // Record, downsample to 16 kHz mono WAV and let the server transcribe.
+  //
+  // This is the primary path for every non-English language. Chrome's Web
+  // Speech engine advertises hi-IN/ta-IN/... but on most devices it either
+  // returns nothing or returns English transliteration, and because it reports
+  // *some* result the fallback timer never fires. Recording and sending to
+  // Whisper is deterministic and handles all 100+ languages the same way.
   const startServer = () => {
     if (!navigator.mediaDevices?.getUserMedia) {
       flash('Voice is not supported in this browser.')
@@ -320,12 +328,36 @@ export default function VoiceInput({
           flash('Voice unavailable right now.')
           return
         }
+
+        // Silence detection so the recording stops on its own a moment after
+        // the citizen finishes speaking, instead of waiting for a second tap.
+        let audioCtx = null
+        let analyser = null
+        let timeData = null
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext
+          audioCtx = new AC()
+          const source = audioCtx.createMediaStreamSource(stream)
+          analyser = audioCtx.createAnalyser()
+          analyser.fftSize = 1024
+          source.connect(analyser)
+          timeData = new Uint8Array(analyser.fftSize)
+        } catch {
+          analyser = null
+        }
+
+        const closeAudio = () => {
+          try { audioCtx?.close?.() } catch {}
+          audioCtx = null
+        }
+
         chunksRef.current = []
         rec.ondataavailable = (e) => {
           if (e.data && e.data.size) chunksRef.current.push(e.data)
         }
         rec.onstop = async () => {
           clearTimer()
+          closeAudio()
           if (!mountedRef.current) {
             stopStream()
             return
@@ -375,11 +407,42 @@ export default function VoiceInput({
         rec.start()
         setBusy(false)
         setListening(true)
-        setStatus('Listening — tap to stop')
-        // Hard cap so a forgotten recording cannot run forever.
-        timerRef.current = setTimeout(() => {
-          try { if (rec.state !== 'inactive') rec.stop() } catch {}
-        }, 30000)
+        setStatus('Listening…')
+
+        // Auto-stop: ~1.4 s of silence after speech, or 8 s of silence if the
+        // citizen never starts, or a hard 30 s cap. Threshold is RMS amplitude.
+        let speechStarted = false
+        let silentFor = 0
+        const startedAt = Date.now()
+        const tick = () => {
+          if (!mountedRef.current || cancelledRef.current || rec.state === 'inactive') return
+          const elapsed = Date.now() - startedAt
+          if (analyser && timeData) {
+            analyser.getByteTimeDomainData(timeData)
+            let sum = 0
+            for (let i = 0; i < timeData.length; i++) {
+              const v = (timeData[i] - 128) / 128
+              sum += v * v
+            }
+            const rms = Math.sqrt(sum / timeData.length)
+            if (rms > 0.02) {
+              speechStarted = true
+              silentFor = 0
+            } else if (speechStarted) {
+              silentFor += 120
+            }
+          }
+          const finished =
+            (speechStarted && silentFor > 1400) ||
+            (!speechStarted && elapsed > 8000) ||
+            elapsed > 30000
+          if (finished) {
+            try { if (rec.state !== 'inactive') rec.stop() } catch {}
+            return
+          }
+          timerRef.current = setTimeout(tick, 120)
+        }
+        timerRef.current = setTimeout(tick, 300)
       })
       .catch((err) => {
         console.error('[voice] microphone unavailable', err)
@@ -403,7 +466,12 @@ export default function VoiceInput({
     }
     if (statusTimerRef.current) clearTimeout(statusTimerRef.current)
     setStatus('')
-    if (getNativeEngine()) startNative()
+    // English is the one language the browser engine genuinely gets right and
+    // it is instant, so keep it as the fast path. Everything else records and
+    // goes to Whisper, which is the only reliable option across Indian
+    // languages on real devices.
+    const isEnglish = /^en\b/i.test(speechLang || '')
+    if (isEnglish && getNativeEngine()) startNative()
     else startServer()
   }
 

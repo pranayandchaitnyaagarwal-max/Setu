@@ -16,9 +16,20 @@ const HF_MODELS = [
 
 // "hi-IN" -> "hi". Groq takes an ISO-639-1 hint, which stops short clips from
 // being misdetected as an unrelated language.
+//
+// The hint is only sent when Whisper actually knows the code: Groq answers 400
+// for anything else (Odia `or` and Kashmiri `ks` are the two our app uses), and
+// a rejected hint fails the entire transcription. Omitting it lets Whisper
+// auto-detect instead.
+const WHISPER_LANGS = new Set(
+  'af am ar as az ba be bg bn bo br bs ca cs cy da de el en es et eu fa fi fo fr gl gu ha haw he hi hr hu hy id is it ja jw ka kk km kn ko la lb ln lo lt lv mg mi mk ml mn mr ms mt my ne nl nn no oc pa pl ps pt ro ru sa sd si sk sl sn so sq sr su sv sw ta te tg th tk tl tr tt uk ur uz vi yi yo zh'.split(
+    ' '
+  )
+)
+
 function languageHint(raw) {
   const code = String(raw || '').trim().toLowerCase().split(/[-_]/)[0]
-  return /^[a-z]{2}$/.test(code) ? code : ''
+  return WHISPER_LANGS.has(code) ? code : ''
 }
 
 async function viaGroq(key, audio, lang) {
