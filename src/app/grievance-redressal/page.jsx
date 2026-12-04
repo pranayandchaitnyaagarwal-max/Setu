@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { ArrowRight, CheckCircle2, FileText, ShieldCheck, Timer } from 'lucide-react'
 
 export const metadata = {
-  title: 'Grievance Redressal in India — How to Report a Government Problem',
+  title: 'Grievance Redressal: Report a Problem',
   description:
     'How to register and track a public grievance in India. Report pension, water, roads, ration, electricity and other government issues easily in your language with Sabka Adhikar — get a tracking ID and community support.',
   keywords: [

@@ -6,6 +6,9 @@ export const guides = [
     tag: 'Agriculture',
     category: 'Income Support',
     title: 'PM-KISAN Scheme 2026: Eligibility, Application & ₹6,000 Help',
+    metaTitle: 'PM-KISAN 2026: Eligibility, Status & ₹6,000',
+    metaDescription:
+      'PM-KISAN gives eligible farmer families ₹6,000 a year in three instalments. Check eligibility, beneficiary status and how to fix a missing payment.',
     description:
       'PM-KISAN (Pradhan Mantri Kisan Samman Nidhi) gives eligible farmer families ₹6,000 per year in three instalments. Learn eligibility rules, how to check PM-KISAN status, and how to fix payment problems with Sabka Adhikar.',
     keywords: [
@@ -33,6 +36,9 @@ export const guides = [
     tag: 'Health',
     category: 'Health Insurance',
     title: 'Ayushman Bharat PM-JAY: Free Health Insurance Eligibility & How to Get It',
+    metaTitle: 'Ayushman Bharat: Eligibility & ₹5 Lakh Cover',
+    metaDescription:
+      'Ayushman Bharat PM-JAY gives ₹5 lakh health cover per family per year. Check eligibility, find your card and get help if treatment is denied.',
     description:
       'Ayushman Bharat (PM-JAY) provides ₹5 lakh health insurance per family per year. Check who is eligible, how to find your PM-JAY card, and get help when hospital treatment is denied with Sabka Adhikar.',
     keywords: [
@@ -60,6 +66,9 @@ export const guides = [
     tag: 'Food',
     category: 'Food Security',
     title: 'PDS Ration Card India: NFSA Entitlement, New Card & Complaint Help',
+    metaTitle: 'PDS Ration Card: Eligibility & New Card',
+    metaDescription:
+      'Know your PDS ration entitlement under NFSA, how to apply for a new ration card, and what to do when your dealer gives you less than your quota.',
     description:
       'Understand your PDS ration card entitlement under NFSA — how much food you should get, how to apply for a new card, and how to complain when your ration quota is short with Sabka Adhikar.',
     keywords: [
@@ -86,6 +95,9 @@ export const guides = [
     tag: 'Social Security',
     category: 'Pensions',
     title: 'Senior Citizen & Widow Pension in India: NSAP, State Pension & Payment Issues',
+    metaTitle: 'Pension Schemes: Eligibility & Payment Help',
+    metaDescription:
+      'NSAP pensions for senior citizens, widows and disabled citizens, plus state schemes. Check eligibility, apply, and chase delayed pension payments.',
     description:
       'National Social Assistance Programme (NSAP) pensions for elderly, widows and disabled citizens, plus state pensions. Learn eligibility, how to apply, and how to chase delayed pension payments with Sabka Adhikar.',
     keywords: [
@@ -112,6 +124,9 @@ export const guides = [
     tag: 'Employment',
     category: 'Employment',
     title: 'MGNREGA: 100 Days of Work, Job Card, Wages & Muster Roll Grievances',
+    metaTitle: 'MGNREGA: Job Card, 100 Days & Wages',
+    metaDescription:
+      'MGNREGA guarantees 100 days of paid rural work a year. Get a job card, understand wage rules, and report unpaid wages or denied work.',
     description:
       'MGNREGA guarantees 100 days of wage employment a year to rural households. Learn how to get a job card, how wages are paid, and how to complain about unpaid wages or denied work with Sabka Adhikar.',
     keywords: [
@@ -138,6 +153,9 @@ export const guides = [
     tag: 'Housing',
     category: 'Housing',
     title: 'PM Awas Yojana (PMAY-G): Housing Assistance, Beneficiary List & Application',
+    metaTitle: 'PM Awas Yojana (PMAY-G): Who Qualifies',
+    metaDescription:
+      'PM Awas Yojana Gramin gives eligible rural families money to build a pucca house. Check who qualifies, the beneficiary list and how to complain.',
     description:
       'PM Awas Yojana Gramin builds pucca houses for eligible rural families with financial assistance. Learn who qualifies, how to check the PMAY beneficiary list, and how to report housing scheme grievances with Sabka Adhikar.',
     keywords: [

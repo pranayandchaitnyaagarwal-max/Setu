@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { ArrowRight, Download, FileText, ShieldCheck } from 'lucide-react'
 
 export const metadata = {
-  title: 'Aadhaar e-KYC: Download & Verify Your Offline e-KYC XML',
+  title: 'Aadhaar e-KYC: Download & Verify XML',
   description:
     'Step-by-step guide to download your Aadhaar Offline e-KYC XML from myAadhaar and verify it. Sabka Adhikar checks UIDAI digital signature — tampered files are rejected automatically.',
   keywords: [

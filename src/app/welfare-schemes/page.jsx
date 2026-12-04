@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { ArrowRight, BadgeCheck, Landmark, ShieldCheck, Sparkles } from 'lucide-react'
 
 export const metadata = {
-  title: 'Government Welfare Schemes in India — Eligibility & How to Apply',
+  title: 'Welfare Schemes in India: Eligibility',
   description:
     'Learn about government welfare schemes in India — PM-KISAN, PM Awas Yojana, Ayushman Bharat, MGNREGA, PDS ration and more. Check how welfare benefits are delivered to citizens through Sabka Adhikar.',
   keywords: [

@@ -12,14 +12,18 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const guide = guides.find((g) => g.slug === params.slug)
   if (!guide) return {}
+  // metaTitle/metaDescription are written to fit search-result limits; the
+  // longer `title`/`description` stay on the page as the H1 and intro.
+  const title = guide.metaTitle || guide.title
+  const description = guide.metaDescription || guide.description
   return {
-    title: guide.title,
-    description: guide.description,
+    title,
+    description,
     keywords: guide.keywords,
     alternates: { canonical: `${SITE_URL}/scheme/${guide.slug}` },
     openGraph: {
-      title: guide.title,
-      description: guide.description,
+      title,
+      description,
       url: `${SITE_URL}/scheme/${guide.slug}`,
       type: 'article',
       images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630 }],
