@@ -3,11 +3,7 @@ const CANONICAL_HOST = 'sabkaadhikar.com'
 const CANONICAL_ORIGIN = `https://${CANONICAL_HOST}`
 
 // Hosts that must 301 to the canonical origin.
-//
-// sabka-adhikar.vercel.app is deliberately NOT listed yet: it is still the only
-// host serving a working deployment, so redirecting it before sabkaadhikar.com
-// resolves in DNS would take the site offline. Re-add it once the domain is live.
-const LEGACY_HOSTS = ['www.sabkaadhikar.com']
+const LEGACY_HOSTS = ['www.sabkaadhikar.com', 'sabka-adhikar.vercel.app']
 
 const nextConfig = {
   reactStrictMode: true,
