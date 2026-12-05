@@ -126,7 +126,7 @@ export default function SahayakChat({ compact = false }) {
               <VoiceInput speechLang={speechLang} onResult={(txt) => setDraft((prev) => (prev ? prev + ' ' : '') + txt)} />
             </div>
           </div>
-          <Button type="submit" disabled={typing || !draft.trim()} size="sm" className="shrink-0">
+          <Button type="submit" disabled={typing || !draft.trim()} size="sm" className="h-10 shrink-0 px-3 lg:h-9">>
             <Send size={14} className="mr-1" aria-hidden="true" /> {typing ? '…' : u('sahayakSend')}
           </Button>
         </form>

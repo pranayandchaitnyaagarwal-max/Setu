@@ -507,7 +507,7 @@ export default function VoiceInput({
         aria-label={label}
         aria-pressed={listening}
         title={label}
-        className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 text-neutral-500 transition-colors after:absolute after:-inset-1.5 after:content-[''] hover:bg-neutral-100 disabled:opacity-60 dark:border-white/15 dark:text-neutral-300 dark:hover:bg-white/10 ${listening ? 'bg-red-50 text-red-500 dark:bg-red-500/10' : ''} ${className}`}
+        className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 text-neutral-500 transition-colors after:absolute after:-inset-1 after:content-[''] hover:bg-neutral-100 disabled:opacity-60 dark:border-white/15 dark:text-neutral-300 dark:hover:bg-white/10 lg:h-9 lg:w-9 ${listening ? 'bg-red-50 text-red-500 dark:bg-red-500/10' : ''} ${className}`}
       >
         {icon}
       </button>
