@@ -337,6 +337,10 @@ export default function VoiceInput({
         try {
           const AC = window.AudioContext || window.webkitAudioContext
           audioCtx = new AC()
+          // Some browsers start the context suspended even from a click.
+          // Without this the analyser reads pure silence and we would stop
+          // recording before the citizen has finished their first sentence.
+          try { audioCtx.resume?.() } catch {}
           const source = audioCtx.createMediaStreamSource(stream)
           analyser = audioCtx.createAnalyser()
           analyser.fftSize = 1024
