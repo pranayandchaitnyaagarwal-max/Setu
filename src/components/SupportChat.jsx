@@ -47,7 +47,7 @@ export default function SupportChat() {
               type="button"
               onClick={() => setOpen(false)}
               aria-label={u('supportChatClose')}
-              className="flex h-7 w-7 items-center justify-center rounded-full text-neutral-400 transition hover:bg-neutral-200 hover:text-neutral-700 dark:hover:bg-white/10 dark:hover:text-neutral-200"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full text-neutral-400 transition after:absolute after:-inset-1 after:content-[''] hover:bg-neutral-200 hover:text-neutral-700 dark:hover:bg-white/10 dark:hover:text-neutral-200"
             >
               <X size={16} />
             </button>

@@ -57,7 +57,7 @@ export default function Navbar() {
             type="button"
             onClick={() => window.dispatchEvent(new Event('open-dashboard-menu'))}
             aria-label="Open dashboard menu"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-950/[0.06] dark:text-neutral-200 dark:hover:bg-white/10"
+            className="flex h-10 w-10 items-center lg:h-9 lg:w-9 justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-950/[0.06] dark:text-neutral-200 dark:hover:bg-white/10"
           >
             <PanelLeftOpen size={20} aria-hidden="true" />
           </button>
@@ -89,7 +89,7 @@ export default function Navbar() {
             type="button"
             onClick={toggleTheme}
             aria-label="Toggle dark mode"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-950/[0.06] dark:text-neutral-200 dark:hover:bg-white/10"
+            className="flex h-10 w-10 items-center lg:h-9 lg:w-9 justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-950/[0.06] dark:text-neutral-200 dark:hover:bg-white/10"
           >
             {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
           </button>
@@ -110,7 +110,7 @@ export default function Navbar() {
             onClick={() => setMenuOpen((v) => !v)}
             aria-label="Toggle navigation menu"
             aria-expanded={menuOpen}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-950/[0.06] dark:text-neutral-200 dark:hover:bg-white/10 lg:hidden"
+            className="flex h-10 w-10 items-center lg:h-9 lg:w-9 justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-950/[0.06] dark:text-neutral-200 dark:hover:bg-white/10 lg:hidden"
           >
             {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
           </button>

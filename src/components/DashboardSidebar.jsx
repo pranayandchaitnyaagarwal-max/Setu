@@ -47,7 +47,7 @@ export default function DashboardSidebar({ open, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close menu"
-            className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-white/10"
+            className="relative flex h-10 w-10 items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100 dark:hover:bg-white/10 lg:h-9 lg:w-9"
           >
             <X size={18} />
           </button>

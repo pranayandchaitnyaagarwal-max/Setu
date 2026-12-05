@@ -35,8 +35,9 @@ button,
 }
 
 /* iOS zooms the whole page when an input under 16px receives focus, and never
-   zooms back. 16px is the floor that prevents it. */
-@media (pointer: coarse) {
+   zooms back. 16px is the floor that prevents it. Some Android phones report a
+   fine pointer, so the narrow-viewport check backs up the capability query. */
+@media (pointer: coarse), (max-width: 640px) {
   input,
   textarea,
   select {
