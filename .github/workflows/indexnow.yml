@@ -1,0 +1,55 @@
+name: IndexNow
+
+# Notifies Bing, Yandex, Naver and Seznam whenever main is deployed.
+# Google ignores IndexNow; it only picks pages up through Search Console.
+# The key is public (it is served at /<key>.txt), so no secret is needed.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for the production deploy
+        run: sleep 180
+
+      - name: Submit every sitemap URL
+        run: |
+          set -euo pipefail
+          SITE="https://sabkaadhikar.com"
+          KEY="a7f3c9e2b8d14f60a1c3e5d7b9f20486"
+
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS "$SITE/sitemap.xml" -o /tmp/sitemap.xml; then
+              break
+            fi
+            echo "sitemap not ready, retrying in 60s"
+            sleep 60
+          done
+
+          python3 - <<'PY' > /tmp/urls.json
+          import json, re, urllib.request
+          xml = urllib.request.urlopen("https://sabkaadhikar.com/sitemap.xml", timeout=30).read().decode()
+          urls = re.findall(r"<loc>([^<]+)</loc>", xml)
+          print(json.dumps(urls))
+          PY
+
+          BODY=$(python3 -c "
+          import json
+          urls = json.load(open('/tmp/urls.json'))
+          print(json.dumps({
+              'host': 'sabkaadhikar.com',
+              'key': 'a7f3c9e2b8d14f60a1c3e5d7b9f20486',
+              'keyLocation': 'https://sabkaadhikar.com/a7f3c9e2b8d14f60a1c3e5d7b9f20486.txt',
+              'urlList': urls,
+          }))
+          ")
+
+          echo "$BODY" | head -c 400
+          echo
+          curl -sS -o /dev/null -w "IndexNow status: %{http_code}\n" \
+            -X POST "https://api.indexnow.org/indexnow" \
+            -H "content-type: application/json; charset=utf-8" \
+            -d "$BODY"
