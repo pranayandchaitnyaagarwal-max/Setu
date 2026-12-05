@@ -1,4 +1,9 @@
 export { SITE_URL } from './siteUrl'
+
+// The date the guides below were last checked against official scheme rules.
+// Keep this in step with the visible "last reviewed" line on each guide.
+export const CONTENT_UPDATED = '2026-12-05'
+
 export const guides = [
   {
     slug: 'pm-kisan',

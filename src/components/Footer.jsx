@@ -35,11 +35,12 @@ export default function Footer() {
           <Link href="/scheme/pds-ration-card" className="hover:text-white/80">Ration (PDS)</Link>
           <Link href="/scheme/pension-schemes" className="hover:text-white/80">Pensions</Link>
           <Link href="/communities" className="hover:text-white/80">Citizen Communities</Link>
-          <Link href="/verify" className="hover:text-white/80">Verify Aadhaar</Link>
           <Link href="/support" className="hover:text-white/80">Support</Link>
           <Link href="/feedback" className="hover:text-white/80">Feedback</Link>
-          <Link href="/admin" className="hover:text-white/80">Oversight Portal</Link>
           <Link href="/login" className="hover:text-white/80">Sign In</Link>
+          <Link href="/editorial-policy" className="hover:text-white/80">Editorial Policy</Link>
+          <Link href="/privacy" className="hover:text-white/80">Privacy</Link>
+          <Link href="/terms" className="hover:text-white/80">Terms</Link>
         </nav>
         <p className="mt-6 text-xs text-white/30">
           © {new Date().getFullYear()} {tr('Sabka Adhikar')}. {tr('Built for public good.')}

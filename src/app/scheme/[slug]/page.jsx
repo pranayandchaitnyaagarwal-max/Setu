@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowRight, BadgeCheck, Landmark, ShieldCheck, Sparkles } from 'lucide-react'
-import { guides, relatedGuides, SITE_URL } from '@/lib/guideData'
+import { guides, relatedGuides, SITE_URL, CONTENT_UPDATED } from '@/lib/guideData'
 
 export const dynamicParams = false
 
@@ -26,6 +26,8 @@ export async function generateMetadata({ params }) {
       description,
       url: `${SITE_URL}/scheme/${guide.slug}`,
       type: 'article',
+      publishedTime: `${CONTENT_UPDATED}T00:00:00.000Z`,
+      modifiedTime: `${CONTENT_UPDATED}T00:00:00.000Z`,
       images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630 }],
     },
   }
@@ -55,12 +57,36 @@ export default function SchemeGuidePage({ params }) {
     ],
   }
 
+  const articleLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guide.metaTitle || guide.title,
+    description: guide.metaDescription || guide.description,
+    datePublished: `${CONTENT_UPDATED}T00:00:00.000Z`,
+    dateModified: `${CONTENT_UPDATED}T00:00:00.000Z`,
+    inLanguage: 'en-IN',
+    mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_URL}/scheme/${guide.slug}` },
+    author: {
+      '@type': 'Organization',
+      name: 'Sabka Adhikar',
+      url: SITE_URL,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Sabka Adhikar',
+      url: SITE_URL,
+      logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo.png` },
+    },
+    isAccessibleForFree: true,
+  }
+
   const others = relatedGuides.filter((g) => g.slug !== guide.slug)
 
   return (
     <main className="min-h-screen bg-white pt-24 pb-20 dark:bg-neutral-950">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }} />
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
         <nav aria-label="Breadcrumb" className="mb-4 text-xs text-neutral-400">
           <Link href="/" className="hover:text-neutral-600 dark:hover:text-neutral-200">Home</Link>
@@ -79,6 +105,18 @@ export default function SchemeGuidePage({ params }) {
           </h1>
           <p className="mt-4 text-lg text-neutral-600 dark:text-neutral-300">
             {guide.intro}
+          </p>
+          <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-500">
+            <span>
+              Last reviewed{' '}
+              <time dateTime={CONTENT_UPDATED}>
+                {new Date(CONTENT_UPDATED).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
+              </time>
+            </span>
+            <span aria-hidden="true">·</span>
+            <Link href="/editorial-policy" className="underline hover:text-neutral-700 dark:hover:text-neutral-200">
+              How we check our guides
+            </Link>
           </p>
         </header>
 

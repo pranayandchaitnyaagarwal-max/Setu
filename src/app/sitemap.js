@@ -1,7 +1,10 @@
 import { guides, SITE_URL } from '@/lib/guideData'
 
+// Guides are fact-checked against the official portals and re-dated on review.
+export const CONTENT_UPDATED = '2026-12-05'
+
 export default function sitemap() {
-  const now = new Date()
+  const now = new Date(CONTENT_UPDATED)
   const pages = [
     { path: '/', changeFrequency: 'weekly', priority: 1.0 },
     { path: '/about', changeFrequency: 'monthly', priority: 0.8 },
@@ -11,6 +14,9 @@ export default function sitemap() {
     { path: '/communities', changeFrequency: 'weekly', priority: 0.7 },
     { path: '/support', changeFrequency: 'monthly', priority: 0.6 },
     { path: '/feedback', changeFrequency: 'monthly', priority: 0.5 },
+    { path: '/editorial-policy', changeFrequency: 'yearly', priority: 0.3 },
+    { path: '/privacy', changeFrequency: 'yearly', priority: 0.3 },
+    { path: '/terms', changeFrequency: 'yearly', priority: 0.3 },
   ]
   const schemePages = guides.map((g) => ({
     path: `/scheme/${g.slug}`,
