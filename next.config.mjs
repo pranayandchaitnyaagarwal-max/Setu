@@ -3,7 +3,17 @@ const CANONICAL_HOST = 'sabkaadhikar.com'
 const CANONICAL_ORIGIN = `https://${CANONICAL_HOST}`
 
 // Hosts that must 301 to the canonical origin.
-const LEGACY_HOSTS = ['www.sabkaadhikar.com', 'sabka-adhikar.vercel.app']
+//
+// Every hostname that has ever served this app is listed, so search engines
+// consolidate their signals onto sabkaadhikar.com instead of indexing an old
+// URL as a separate site. Deployment-specific preview URLs are left alone.
+const LEGACY_HOSTS = [
+  'www.sabkaadhikar.com',
+  'sabka-adhikar.vercel.app',
+  'setu-liard.vercel.app',
+  'welfare-next-app.vercel.app',
+  'adhikar-setu-pranayandchaitnyaagarwal-2775s-projects.vercel.app',
+]
 
 const nextConfig = {
   reactStrictMode: true,

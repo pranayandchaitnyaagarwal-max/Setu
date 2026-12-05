@@ -977,7 +977,7 @@ export default function DemoView() {
   }
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-svh pb-16">
       <div className="sticky top-0 z-40 border-b border-neutral-200 bg-white/90 backdrop-blur dark:border-white/10 dark:bg-neutral-950/90">
         <div className="mx-auto flex max-w-content items-center gap-3 px-4 py-3 sm:px-6">
           <button type="button" onClick={() => goTo('overview')} className="flex shrink-0 items-center gap-2">

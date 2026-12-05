@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-white px-6 text-center dark:bg-neutral-950">
+    <main className="flex min-h-svh flex-col items-center justify-center bg-white px-6 text-center dark:bg-neutral-950">
       <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-neutral-400">404</p>
       <h1 className="mt-4 text-4xl font-bold tracking-tight">Sabka Adhikar — Page not found</h1>
       <p className="mt-3 max-w-md text-sm text-neutral-500 dark:text-neutral-400">

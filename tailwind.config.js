@@ -39,4 +39,9 @@ export default {
     },
   },
   plugins: [tailwindcssAnimate],
+  future: {
+    // Only emit :hover styles where the primary input can actually hover.
+    // Without this, a tap leaves the hover state stuck on phones.
+    hoverOnlyWhenSupported: true,
+  },
 }

@@ -94,7 +94,7 @@ export default function Hero() {
             style={{ opacity: 1, transform: 'none' }}
             className="text-balance mt-6 text-5xl font-bold leading-[1.02] tracking-tightest sm:text-6xl lg:text-8xl"
           >
-            {u('heroTitle1')}
+            <span>{u('heroTitle1')}</span>{' '}
             <br />
             <span className="bg-gradient-to-r from-neutral-950 via-neutral-700 to-neutral-500 bg-clip-text text-transparent dark:from-white dark:via-neutral-300 dark:to-neutral-500">
               {u('heroTitle2')}

@@ -68,7 +68,7 @@ export default function DemoAccountBoot() {
   }, [boot])
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-16">
+    <main className="flex min-h-svh items-center justify-center px-4 py-16">
       <Card className="w-full max-w-md border-neutral-100 shadow-card dark:border-white/10">
         <CardContent className="p-8">
           <div className="mb-6 flex items-center gap-3">

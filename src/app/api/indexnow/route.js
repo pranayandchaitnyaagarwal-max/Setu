@@ -16,7 +16,7 @@ const KEY = 'a7f3c9e2b8d14f60a1c3e5d7b9f20486'
 function sitemapUrls() {
   const staticPaths = [
     '/', '/about', '/welfare-schemes', '/grievance-redressal', '/aadhaar-ekyc',
-    '/communities', '/verify', '/support', '/feedback', '/login',
+    '/communities', '/support', '/feedback',
   ]
   return [
     ...staticPaths.map((p) => `${SITE_URL}${p}`),

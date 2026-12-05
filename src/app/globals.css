@@ -5,6 +5,49 @@
 html {
   scroll-behavior: smooth;
   color-scheme: light;
+  /* Remove the translucent flash the browser paints over every tapped
+     element. Replaced by explicit :active feedback on controls. */
+  -webkit-tap-highlight-color: transparent;
+  /* Stop iOS inflating text when the phone is rotated to landscape. */
+  -webkit-text-size-adjust: 100%;
+  /* Keep pull-to-refresh from hijacking the top of the page. */
+  overscroll-behavior-y: none;
+}
+
+/* Controls respond on press, not on release, and never wait 300ms for a
+   possible double-tap zoom. */
+button,
+a,
+[role='button'],
+input[type='submit'],
+input[type='button'],
+label[for] {
+  touch-action: manipulation;
+}
+
+/* Control labels are not content: a long press must not select or pop the
+   share sheet. Body text stays selectable. */
+button,
+[role='button'] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* iOS zooms the whole page when an input under 16px receives focus, and never
+   zooms back. 16px is the floor that prevents it. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Anything that can scroll inside a sheet or chat keeps its own momentum but
+   must not drag the page behind it. */
+.overscroll-contain-y {
+  overscroll-behavior-y: contain;
 }
 
 html.dark {
@@ -63,6 +106,17 @@ body {
   }
   .section-shell {
     @apply mx-auto max-w-content px-6;
+  }
+  /* Safe-area padding for fixed headers, bottom bars and sheets. The env()
+     values are 0 unless the viewport declares viewport-fit=cover. */
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pb-safe-4 {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   }
 }
 

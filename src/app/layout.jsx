@@ -9,6 +9,17 @@ import SupportChat from '@/components/SupportChat'
 
 const SITE_NAME = 'Sabka Adhikar'
 
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  interactiveWidget: 'resizes-content',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
+  ],
+}
+
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -109,7 +120,7 @@ export default function RootLayout({ children }) {
           }}
         />
       </head>
-      <body className="min-h-screen bg-white text-neutral-950 antialiased dark:bg-neutral-950 dark:text-neutral-50">
+      <body className="min-h-svh bg-white text-neutral-950 antialiased dark:bg-neutral-950 dark:text-neutral-50">
         <Providers>
           <Navbar />
           <AnalyticsBeacon />
