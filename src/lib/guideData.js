@@ -33,6 +33,9 @@ export const guides = [
       { q: 'What is the PM-KISAN scheme?', a: 'PM-KISAN is a central government scheme that gives ₹6,000 per year to eligible farmer families in three instalments of ₹2,000 each, paid directly to their bank accounts via DBT.' },
       { q: 'Is PM-KISAN money credited directly to my account?', a: 'Yes. Benefit transfers go directly to the bank account linked to your Aadhaar — there are no middlemen and you never pay anyone to apply or receive the money.' },
       { q: 'My PM-KISAN instalment was not received. What should I do?', a: 'First verify your name on the PM-KISAN beneficiary list and confirm your bank account and Aadhaar are linked. If the money still has not arrived, register a grievance on Sabka Adhikar and you will get a tracking ID to follow up.' },
+      { q: 'How many PM-KISAN instalments are released in a year?', a: 'Three. The ₹6,000 annual benefit is paid in three instalments of ₹2,000 each, roughly every four months, by Direct Benefit Transfer. Every release is numbered in sequence, so “instalment 21” simply means the 21st payment since the scheme began.' },
+      { q: 'Which PM-KISAN instalment is being released now?', a: 'Instalment numbers keep rising with each release, and the government announces each one separately. Instead of relying on a number you saw online, check your own record on the official PM-KISAN portal: it shows the latest instalment credited to you and whether a payment has failed. If it shows a failure, report it on Sabka Adhikar.' },
+      { q: 'How do I check my PM-KISAN status for 2026?', a: 'Open the official PM-KISAN portal, choose “Know Your Status”, and enter your Aadhaar number or registered mobile number. You will see your beneficiary status, the instalments credited and any payment that failed. Keep your Aadhaar linked to the same bank account where the money should arrive.' },
     ],
   },
   {
@@ -92,6 +95,9 @@ export const guides = [
       { q: 'How much rice and wheat do I get with a ration card?', a: 'Priority NFSA households get 5 kg of food grains per person per month; Antyodaya (AAY) families get 35 kg per family per month, at subsidised prices.' },
       { q: 'Can I get a new ration card online?', a: 'Yes. Apply on your state civil supplies / food department portal with proof of identity and residence. Sabka Adhikar can guide you and help you report problems if your application is stuck.' },
       { q: 'The ration dealer is not giving my full quota. What should I do?', a: 'This is a grievance you can raise on Sabka Adhikar — describe the shortfall, get a tracking ID, and join a community of citizens reporting the same dealer.' },
+      { q: 'What is the full form of PDS?', a: 'PDS stands for Public Distribution System. It is the network of fair-price shops (ration dealers) that supplies subsidised food grains to ration card holders under the National Food Security Act (NFSA).' },
+      { q: 'Who is eligible for a PDS ration card?', a: 'Under NFSA, eligibility depends on your household’s income and category as decided by your state government. Priority households receive 5 kg of grains per person per month, and Antyodaya (AAY) households receive 35 kg per family per month. Your local ration office or state civil supplies portal can confirm whether your name is on the NFSA list.' },
+      { q: 'What does PDS photo card mean?', a: 'A ration card that carries a photograph of the head of the household, used at the fair-price shop to confirm the family’s identity and prevent misuse. Most states now issue Aadhaar-linked e-ration cards, which serve the same purpose.' },
     ],
   },
   {
@@ -150,6 +156,8 @@ export const guides = [
       { q: 'How many days of work does MGNREGA guarantee?', a: 'Every rural household is entitled to at least 100 days of unskilled wage employment in a financial year under MGNREGA.' },
       { q: 'Is the MGNREGA job card free?', a: 'Yes. Applying for a job card is completely free. If anyone charges you for a job card, that is a grievance to report.' },
       { q: 'My MGNREGA wages are not paid on time. What can I do?', a: 'Wages must be paid within about 15 days. For any delay you are entitled to compensation. Register a grievance on Sabka Adhikar to get a tracking ID and community-backed escalation help.' },
+      { q: 'What is the MGNREGA daily wage?', a: 'The Centre notifies a separate daily wage for each state and Union Territory before the start of every financial year, so the rate differs from state to state. The wage for your state is published on the official MGNREGA portal and must be paid in full, without deductions.' },
+      { q: 'How do I check my MGNREGA job card and payment status?', a: 'Use your job card number on the official MGNREGA portal (nrega.nic.in). It shows your job card details, the muster rolls you were on, and whether wages have been credited. If a muster roll shows you worked but the payment is missing, report it on Sabka Adhikar with the job card and muster roll numbers.' },
     ],
   },
   {
