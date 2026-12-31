@@ -4,11 +4,11 @@ import { isGoogleLang, googleTranslateMany, googleToEnglish, myMemoryTranslateMa
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
-export const maxDuration = 15
+export const maxDuration = 40
 
 // Languages where passing a bare ISO code to the LLM gives poor results.
 const TARGET_NAMES = {
-  grt: 'Garo (A·chik), the language of Meghalaya, India — write in Latin script',
+  grt: 'Garo (A·chik) language of Meghalaya, India — write in Latin script, not English and not Khasi. Examples: "Features" = "Bisi dakgipa", "Sign in" = "Bako pangchak", "Password" = "Kuram", "Problem" = "Jajong", "Solution" = "Fixing", "Support" = "Dakchakanirang"',
   hne: 'Chhattisgarhi (छत्तीसगढ़ी)',
   bgc: 'Haryanvi (हरियाणवी)',
   brx: 'Bodo (बड़ो)',
@@ -89,46 +89,74 @@ export async function POST(req) {
       if (out[i] === t) missingIdx.push(i)
     })
     let usedLlm = false
-    const apiKey = process.env.LLM_API_KEY
     if (apiKey && missingIdx.length) {
+      // Warm-instance cache: pages repeat the same labels across visitors, and
+      // low-resource languages have tight token-per-minute limits at the LLM.
+      const llmCache = (globalThis.__llmCache || (globalThis.__llmCache = new Map()))
       const payload = {}
-      missingIdx.forEach((idx, j) => { payload[j] = texts[idx] })
+      missingIdx.forEach((idx, j) => {
+        const hit = llmCache.get(`${tgt}|${texts[idx]}`)
+        if (hit) {
+          out[idx] = hit
+          usedLlm = true
+        } else {
+          payload[j] = texts[idx]
+        }
+      })
+      const todo = Object.keys(payload)
       const base = (process.env.LLM_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/$/, '')
       const model = process.env.LLM_MODEL || 'openai/gpt-oss-20b'
       const langName = TARGET_NAMES[tgt] || `the language with code "${tgt}"`
-      const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), 12000)
-      try {
-        const res = await fetch(`${base}/chat/completions`, {
-          method: 'POST',
-          signal: controller.signal,
-          headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            model,
-            temperature: 0.2,
-            max_tokens: 2400,
-            messages: [
-              { role: 'system', content: `You are a translator for the Sabka Adhikar citizen platform. Translate each value into ${langName}. Respond ONLY with a JSON object mapping each numeric key to its translation. Keep placeholders like {n} unchanged, and keep brand names unchanged: Sabka Adhikar, Sahayak, Aadhaar, UIDAI, PM-KISAN, MGNREGA, Ayushman Bharat, PM Awas Yojana, CPGRAMS, PFMS, OTP, e-KYC, Google, Dashboard, Peer Connect.` },
-              { role: 'user', content: JSON.stringify(payload) },
-            ],
-          }),
-        })
-        if (res.ok) {
-          const data = await res.json()
-          const content = String(data?.choices?.[0]?.message?.content || data?.choices?.[0]?.message?.reasoning_content || '').trim()
-          const parsed = extractJson(content)
-          if (parsed) {
-            missingIdx.forEach((idx, j) => {
-              const value = parsed[j]
-              if (typeof value === 'string' && valid(texts[idx], value)) {
-                out[idx] = value.trim()
-                usedLlm = true
-              }
-            })
+      const totalChars = todo.reduce((n, k) => n + String(payload[k]).length, 0)
+      const maxTokens = Math.min(1800, Math.max(320, Math.ceil(totalChars * 1.8) + 120))
+      for (let attempt = 1; todo.length && attempt <= 3; attempt++) {
+        const controller = new AbortController()
+        const timer = setTimeout(() => controller.abort(), 20000)
+        try {
+          const res = await fetch(`${base}/chat/completions`, {
+            method: 'POST',
+            signal: controller.signal,
+            headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              model,
+              temperature: 0.2,
+              max_tokens: maxTokens,
+              messages: [
+                { role: 'system', content: `You are a translator for the Sabka Adhikar citizen platform. Translate each value into ${langName}. Respond ONLY with a JSON object mapping each numeric key to its translation. Keep placeholders like {n} unchanged, and keep brand names unchanged: Sabka Adhikar, Sahayak, Aadhaar, UIDAI, PM-KISAN, MGNREGA, Ayushman Bharat, PM Awas Yojana, CPGRAMS, PFMS, OTP, e-KYC, Google, Dashboard, Peer Connect.` },
+                { role: 'user', content: JSON.stringify(payload) },
+              ],
+            }),
+          })
+          if (res.ok) {
+            const data = await res.json()
+            const content = String(data?.choices?.[0]?.message?.content || data?.choices?.[0]?.message?.reasoning_content || '').trim()
+            const parsed = extractJson(content)
+            if (parsed) {
+              todo.forEach((j) => {
+                const idx = missingIdx[Number(j)]
+                const value = parsed[j]
+                if (typeof value === 'string' && valid(texts[idx], value)) {
+                  out[idx] = value.trim()
+                  if (llmCache.size > 1500) llmCache.clear()
+                  llmCache.set(`${tgt}|${texts[idx]}`, value.trim())
+                  usedLlm = true
+                }
+              })
+            }
+            break
           }
-        }
-      } catch { /* fall through */ }
-      finally { clearTimeout(timer) }
+          // Groq's free tier reports how long until the token window resets.
+          const detail = await res.text().catch(() => '')
+          const wait = detail.match(/try again in ([\d.]+)s/i)
+          if (res.status === 429 && wait && attempt < 3) {
+            const ms = Math.min(9000, Math.ceil(parseFloat(wait[1]) * 1000) + 300)
+            await new Promise((r) => setTimeout(r, ms))
+            continue
+          }
+          break
+        } catch { break }
+        finally { clearTimeout(timer) }
+      }
     }
 
     // 3. Free MyMemory fallback for anything the first two sources missed.

@@ -166,23 +166,33 @@ export default function AutoTranslate() {
             changed = true
           }
         })
+        // "provider: none" means every source failed (e.g. the LLM was rate
+        // limited). Retry instead of treating the English text as translated.
         if (changed) scheduleSave()
+        const failed = !changed && data?.provider === 'none'
         flushing = false
-        if (!cancelled) scan()
+        if (failed) retryBatch()
+        else if (!cancelled) scan()
       } catch {
+        retryBatch()
+      }
+      function retryBatch() {
+        let soonest = Infinity
         batch.forEach((text) => {
           const n = (tries.get(text) || 0) + 1
           tries.set(text, n)
-          if (n < 3) attempted.delete(text)
+          if (n <= 4) {
+            attempted.delete(text)
+            soonest = Math.min(soonest, 3000 * n)
+          }
         })
         flushing = false
-        if (!cancelled) {
-          if (retryTimer) clearTimeout(retryTimer)
-          retryTimer = setTimeout(() => {
-            retryTimer = null
-            scan()
-          }, 3000)
-        }
+        if (cancelled || soonest === Infinity) return
+        if (retryTimer) clearTimeout(retryTimer)
+        retryTimer = setTimeout(() => {
+          retryTimer = null
+          scan()
+        }, soonest)
       }
     }
 
