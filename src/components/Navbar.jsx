@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -17,11 +17,19 @@ const links = [
   { label: 'About', href: '/about' },
 ]
 
+// Desktop labels are longer in some languages (Malayalam, for example). If
+// the full row would not fit in the available width, fall back to the compact
+// header + menu instead of letting controls collide or slide off-screen.
+const DESKTOP_MIN = 1024
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [compact, setCompact] = useState(false)
+  const navRef = useRef(null)
+  const desktopRef = useRef(null)
   const { theme, toggleTheme } = useTheme()
-  const { u } = useUi()
+  const { u, lang } = useUi()
   const tr = useRt()
   const pathname = usePathname()
 
@@ -40,6 +48,50 @@ export default function Navbar() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  useLayoutEffect(() => {
+    const check = () => {
+      const nav = navRef.current
+      const desktop = desktopRef.current
+      if (!nav || !desktop) return
+      if (window.innerWidth < DESKTOP_MIN) {
+        setCompact(false)
+        return
+      }
+      // The desktop row always spans the nav's content box. When compact it is
+      // hidden and absolutely positioned, so scrollWidth still reports how
+      // wide it would need to be.
+      const needed = desktop.scrollWidth
+      const available = desktop.clientWidth
+      setCompact(needed > available + 1)
+    }
+    check()
+    const frame = requestAnimationFrame(check)
+    const ro = new ResizeObserver(check)
+    if (navRef.current) ro.observe(navRef.current)
+    const mo = new MutationObserver(check)
+    if (desktopRef.current) {
+      mo.observe(desktopRef.current, { childList: true, subtree: true, characterData: true })
+    }
+    window.addEventListener('resize', check)
+    if (document.fonts?.ready) document.fonts.ready.then(check).catch(() => {})
+    return () => {
+      cancelAnimationFrame(frame)
+      ro.disconnect()
+      mo.disconnect()
+      window.removeEventListener('resize', check)
+    }
+  }, [lang])
+
+  // Close the compact menu when the layout switches back to the full row.
+  useEffect(() => {
+    if (!compact && window.innerWidth >= DESKTOP_MIN) setMenuOpen(false)
+  }, [compact])
+
+  const iconButton =
+    'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-950/[0.06] dark:text-neutral-200 dark:hover:bg-white/10 lg:h-9 lg:w-9'
+  const iconButtonCompact =
+    'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-950/[0.06] dark:text-neutral-200 dark:hover:bg-white/10'
+
   return (
     <motion.header
       initial={{ y: -72, opacity: 0 }}
@@ -51,69 +103,116 @@ export default function Navbar() {
           : 'bg-white/0 backdrop-blur-md border-b border-transparent'
       }`}
     >
-      <nav className="mx-auto flex h-16 max-w-content items-center justify-between px-6">
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new Event('open-dashboard-menu'))}
-            aria-label="Open dashboard menu"
-            className="flex h-10 w-10 items-center lg:h-9 lg:w-9 justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-950/[0.06] dark:text-neutral-200 dark:hover:bg-white/10"
-          >
-            <PanelLeftOpen size={20} aria-hidden="true" />
-          </button>
-          <Link href="/" aria-label={tr('Sabka Adhikar') + ' home'} className="flex items-center gap-2.5" onClick={() => setMenuOpen(false)}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.webp" alt={tr('Sabka Adhikar')} width={96} height={120} className="h-12 w-auto shrink-0" />
-            <span className="text-[17px] font-semibold tracking-tight">{tr('Sabka Adhikar')}</span>
-          </Link>
+      <nav
+        ref={navRef}
+        className="relative mx-auto flex h-16 max-w-[1400px] items-center justify-between px-6"
+      >
+        {/* Full desktop row. Kept in the DOM (hidden when compact) so its
+            natural width can always be measured. */}
+        <div
+          ref={desktopRef}
+          aria-hidden={compact || undefined}
+          className={`hidden items-center justify-between gap-4 lg:flex ${
+            compact ? 'pointer-events-none invisible absolute inset-x-6' : 'w-full'
+          }`}
+        >
+          <div className="flex shrink-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event('open-dashboard-menu'))}
+              aria-label="Open dashboard menu"
+              className={iconButton}
+            >
+              <PanelLeftOpen size={20} aria-hidden="true" />
+            </button>
+            <Link
+              href="/"
+              aria-label={tr('Sabka Adhikar') + ' home'}
+              className="flex shrink-0 items-center gap-2.5 whitespace-nowrap"
+              onClick={() => setMenuOpen(false)}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo.webp" alt={tr('Sabka Adhikar')} width={96} height={120} className="h-12 w-auto shrink-0" />
+              <span className="text-[17px] font-semibold tracking-tight">{tr('Sabka Adhikar')}</span>
+            </Link>
+          </div>
+
+          <ul className="flex shrink-0 items-center gap-1 whitespace-nowrap">
+            {links.map((item) => (
+              <li key={item.href} className="shrink-0">
+                <a
+                  href={item.href}
+                  className="block whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-neutral-600 transition-colors duration-300 hover:bg-neutral-950/[0.04] hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white"
+                >
+                  {item.label ?? u(item.labelKey)}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <LanguageSwitcher />
+            <button type="button" onClick={toggleTheme} aria-label="Toggle dark mode" className={iconButton}>
+              {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+            </button>
+            <Link
+              href="/login?mode=signup"
+              className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-neutral-300 px-3.5 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-950/[0.04] dark:border-white/15 dark:text-neutral-200 dark:hover:bg-white/10"
+            >
+              {u('navSignUp')}
+            </Link>
+            <Link
+              href="/login"
+              className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-neutral-950 px-4 py-2 text-sm font-medium text-white transition-all duration-300 hover:bg-neutral-800 hover:shadow-[0_8px_24px_rgba(0,0,0,0.2)] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
+            >
+              {u('navSignIn')}
+            </Link>
+          </div>
         </div>
 
-        <ul className="hidden items-center gap-1 lg:flex">
-          {links.map((item) => (
-            <li key={item.href}>
-              <a
-                href={item.href}
-                className="rounded-full px-4 py-2 text-sm font-medium text-neutral-600 transition-colors duration-300 hover:bg-neutral-950/[0.04] hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white"
-              >
-                {item.label ?? u(item.labelKey)}
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        <div className="flex items-center gap-2">
-          <div className="hidden lg:block">
-            <LanguageSwitcher />
+        {/* Compact header: always below lg, and at lg+ when the translated
+            desktop row does not fit. */}
+        <div className={`flex w-full items-center justify-between gap-4 ${compact ? '' : 'lg:hidden'}`}>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event('open-dashboard-menu'))}
+              aria-label="Open dashboard menu"
+              className={iconButtonCompact}
+            >
+              <PanelLeftOpen size={20} aria-hidden="true" />
+            </button>
+            <Link
+              href="/"
+              aria-label={tr('Sabka Adhikar') + ' home'}
+              className="flex min-w-0 items-center gap-2.5"
+              onClick={() => setMenuOpen(false)}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo.webp" alt={tr('Sabka Adhikar')} width={96} height={120} className="h-12 w-auto shrink-0" />
+              <span className="truncate text-[17px] font-semibold tracking-tight">{tr('Sabka Adhikar')}</span>
+            </Link>
           </div>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label="Toggle dark mode"
-            className="flex h-10 w-10 items-center lg:h-9 lg:w-9 justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-950/[0.06] dark:text-neutral-200 dark:hover:bg-white/10"
-          >
-            {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
-          </button>
-          <Link
-            href="/login?mode=signup"
-            className="hidden rounded-full border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-950/[0.04] dark:border-white/15 dark:text-neutral-200 dark:hover:bg-white/10 lg:inline-flex"
-          >
-            {u('navSignUp')}
-          </Link>
-          <Link
-            href="/login"
-            className="hidden rounded-full bg-neutral-950 px-5 py-2 text-sm font-medium text-white transition-all duration-300 hover:bg-neutral-800 hover:shadow-[0_8px_24px_rgba(0,0,0,0.2)] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 lg:inline-flex"
-          >
-            {u('navSignIn')}
-          </Link>
-          <button
-            type="button"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label="Toggle navigation menu"
-            aria-expanded={menuOpen}
-            className="flex h-10 w-10 items-center lg:h-9 lg:w-9 justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-950/[0.06] dark:text-neutral-200 dark:hover:bg-white/10 lg:hidden"
-          >
-            {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
-          </button>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle dark mode"
+              className={iconButtonCompact}
+            >
+              {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label="Toggle navigation menu"
+              aria-expanded={menuOpen}
+              className={iconButtonCompact}
+            >
+              {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+            </button>
+          </div>
         </div>
       </nav>
 
@@ -124,7 +223,9 @@ export default function Navbar() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.22, ease: 'easeInOut' }}
-            className="overflow-hidden border-t border-black/5 bg-white/95 backdrop-blur-xl dark:border-white/10 dark:bg-neutral-950/95 lg:hidden"
+            className={`max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-black/5 bg-white/95 backdrop-blur-xl dark:border-white/10 dark:bg-neutral-950/95 ${
+              compact ? '' : 'lg:hidden'
+            }`}
           >
             <div className="mx-auto flex max-w-content flex-col gap-1 px-6 py-4">
               {links.map((item) => (
@@ -139,7 +240,7 @@ export default function Navbar() {
               ))}
               <div className="my-2 h-px bg-black/5 dark:bg-white/10" />
               <div className="px-4 py-1">
-                <LanguageSwitcher />
+                <LanguageSwitcher inline />
               </div>
               <Link
                 href="/login?mode=signup"

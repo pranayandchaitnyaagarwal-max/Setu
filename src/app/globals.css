@@ -64,6 +64,10 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  /* Translated labels in Indic scripts can contain single compound words wider
+     than a phone screen (e.g. Malayalam). Let them break instead of spilling
+     over the layout or covering neighbouring content. */
+  overflow-wrap: anywhere;
 }
 
 ::selection {

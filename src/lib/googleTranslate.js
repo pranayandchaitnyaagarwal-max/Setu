@@ -27,20 +27,37 @@ export async function googleTranslate(text, tgt, { source = 'en', timeout = 8000
   if (!q || !tgt || !isGoogleLang(tgt)) return null
   if (source === tgt) return q
 
-  const url =
-    `${ENDPOINT}?client=gtx&dt=t&sl=${encodeURIComponent(source)}` +
+  // Small warm-instance cache: the same labels repeat across visitors and pages.
+  const cache = (globalThis.__gtCache || (globalThis.__gtCache = new Map()))
+  const cacheKey = `${source}|${tgt}|${q}`
+  if (cache.has(cacheKey)) return cache.get(cacheKey)
+
+  const body =
+    `client=gtx&dt=t&sl=${encodeURIComponent(source)}` +
     `&tl=${encodeURIComponent(tgt)}&q=${encodeURIComponent(q)}`
 
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeout)
   try {
-    const res = await fetch(url, { signal: controller.signal, cache: 'no-store' })
+    // POST keeps long paragraphs (guides, policy pages) under URL length limits.
+    const res = await fetch(ENDPOINT, {
+      method: 'POST',
+      signal: controller.signal,
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body,
+    })
     if (!res.ok) return null
     const data = await res.json()
     const out = Array.isArray(data?.[0])
       ? data[0].map((part) => (Array.isArray(part) ? part[0] : '')).join('')
       : ''
-    return out.trim() || null
+    const value = out.trim() || null
+    if (value) {
+      if (cache.size > 600) cache.clear()
+      cache.set(cacheKey, value)
+    }
+    return value
   } catch {
     return null
   } finally {
@@ -71,4 +88,45 @@ export async function googleTranslateMany(texts, tgt, { source = 'en', concurren
 
 export async function googleToEnglish(text) {
   return googleTranslate(text, 'en', { source: 'auto' })
+}
+
+// Last-resort free fallback when the Google bridge is rate-limited and no LLM
+// key is configured. MyMemory allows ~500 bytes per query and needs no key.
+export async function myMemoryTranslate(text, tgt, { source = 'en', timeout = 8000 } = {}) {
+  const q = String(text || '').trim()
+  if (!q || q.length > 450 || !tgt || tgt === 'en' || tgt === source) return null
+  const url =
+    'https://api.mymemory.translated.net/get?q=' +
+    encodeURIComponent(q) +
+    '&langpair=' +
+    encodeURIComponent(`${source}|${tgt}`)
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeout)
+  try {
+    const res = await fetch(url, { signal: controller.signal, cache: 'no-store' })
+    if (!res.ok) return null
+    const data = await res.json()
+    const out = String(data?.responseData?.translatedText || '').trim()
+    if (!out || /INVALID (TARGET|SOURCE) LANGUAGE|MYMEMORY WARNING/i.test(out)) return null
+    for (const p of q.matchAll(/\{[\w]+\}/g)) if (!out.includes(p[0])) return null
+    return out
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+export async function myMemoryTranslateMany(texts, tgt, { source = 'en', concurrency = 4 } = {}) {
+  if (!Array.isArray(texts) || !texts.length) return []
+  const out = new Array(texts.length).fill(null)
+  let cursor = 0
+  async function worker() {
+    while (cursor < texts.length) {
+      const i = cursor++
+      out[i] = await myMemoryTranslate(texts[i], tgt, { source })
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(concurrency, texts.length) }, () => worker()))
+  return out
 }

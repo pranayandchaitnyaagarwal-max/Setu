@@ -1,10 +1,25 @@
 import { NextResponse } from 'next/server'
 import { enforceRateLimit } from '@/lib/rateLimit'
-import { isGoogleLang, googleTranslateMany, googleToEnglish } from '@/lib/googleTranslate'
+import { isGoogleLang, googleTranslateMany, googleToEnglish, myMemoryTranslateMany } from '@/lib/googleTranslate'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 15
+
+// Languages where passing a bare ISO code to the LLM gives poor results.
+const TARGET_NAMES = {
+  grt: 'Garo (A·chik), the language of Meghalaya, India — write in Latin script',
+  hne: 'Chhattisgarhi (छत्तीसगढ़ी)',
+  bgc: 'Haryanvi (हरियाणवी)',
+  brx: 'Bodo (बड़ो)',
+  ks: 'Kashmiri (کٲشُر)',
+  mni: 'Meitei (Manipuri)',
+  lus: 'Mizo (Mizo ṭawng) — write in Latin script',
+  kha: 'Khasi — write in Latin script',
+  mwr: 'Marwari (मारवाड़ी)',
+  awa: 'Awadhi (अवधी)',
+  bho: 'Bhojpuri (भोजपुरी)',
+}
 
 const TO_ENGLISH_PROMPT =
   'Translate the user message into clear, natural English. Preserve numbers, codes and proper nouns. Output only the translation — nothing else.'
@@ -40,69 +55,97 @@ export async function POST(req) {
   if (Array.isArray(body?.texts)) {
     const texts = body.texts.map((t) => String(t || '').trim()).filter(Boolean)
     const tgt = String(body?.tgt || '').trim()
-    if (!texts.length) return NextResponse.json({ translations: [] }, { headers: { 'Cache-Control': 'no-store' } })
+    const headers = { 'Cache-Control': 'no-store' }
+    if (!texts.length) return NextResponse.json({ translations: [] }, { headers })
     if (!tgt || tgt === 'en') {
-      return NextResponse.json({ translations: texts }, { headers: { 'Cache-Control': 'no-store' } })
+      return NextResponse.json({ translations: texts }, { headers })
     }
 
-    // Prefer the free Google bridge: no key, no monthly quota, and much lower
-    // latency than an LLM round-trip. Fall back to the LLM for languages the
-    // endpoint does not cover (most of India's smaller dialects).
+    const valid = (src, value) => {
+      if (typeof value !== 'string' || !value.trim()) return false
+      for (const p of String(src).matchAll(/\{[\w]+\}/g)) {
+        if (!value.includes(p[0])) return false
+      }
+      return true
+    }
+
+    // 1. Prefer the free Google bridge: no key, no monthly quota, low latency.
+    let partial = null
     if (isGoogleLang(tgt)) {
       const g = await googleTranslateMany(texts, tgt)
-      const ok = texts.every((src, i) => {
-        const v = g[i]
-        if (typeof v !== 'string' || !v.trim()) return false
-        for (const p of String(src).matchAll(/\{[\w]+\}/g)) {
-          if (!v.includes(p[0])) return false
-        }
-        return true
-      })
-      if (ok) {
-        return NextResponse.json(
-          { translations: g, provider: 'google' },
-          { headers: { 'Cache-Control': 'no-store' } }
-        )
+      if (texts.every((src, i) => valid(src, g[i]))) {
+        return NextResponse.json({ translations: g, provider: 'google' }, { headers })
       }
+      partial = g
     }
 
+    // 2. LLM fallback for languages Google does not cover (or when it is rate-limited).
+    const out = texts.map((t, i) => {
+      const p = partial && partial[i]
+      return valid(t, p) ? p : t
+    })
+    const missingIdx = []
+    texts.forEach((t, i) => {
+      if (out[i] === t) missingIdx.push(i)
+    })
+    let usedLlm = false
     const apiKey = process.env.LLM_API_KEY
-    if (!apiKey) {
-      return NextResponse.json({ translations: texts }, { headers: { 'Cache-Control': 'no-store' } })
-    }
-    const payload = {}
-    texts.forEach((t, i) => { payload[i] = t })
-    const base = (process.env.LLM_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/$/, '')
-    const model = process.env.LLM_MODEL || 'openai/gpt-oss-20b'
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), 11000)
-    try {
-      const res = await fetch(`${base}/chat/completions`, {
-        method: 'POST',
-        signal: controller.signal,
-        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model,
-          temperature: 0.2,
-          max_tokens: 1200,
-          messages: [
-            { role: 'system', content: `You are a translator. Translate each value into the language with code "${tgt}". Respond ONLY with a JSON object mapping each numeric key to its translation. Keep placeholders like {n} unchanged.` },
-            { role: 'user', content: JSON.stringify(payload) },
-          ],
-        }),
-      })
-      if (res.ok) {
-        const data = await res.json()
-        const content = String(data?.choices?.[0]?.message?.content || data?.choices?.[0]?.message?.reasoning_content || '').trim()
-        const parsed = extractJson(content)
-        if (parsed) {
-          const out = texts.map((t, i) => (typeof parsed[i] === 'string' && parsed[i].trim() ? parsed[i].trim() : t))
-          return NextResponse.json({ translations: out }, { headers: { 'Cache-Control': 'no-store' } })
+    if (apiKey && missingIdx.length) {
+      const payload = {}
+      missingIdx.forEach((idx, j) => { payload[j] = texts[idx] })
+      const base = (process.env.LLM_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/$/, '')
+      const model = process.env.LLM_MODEL || 'openai/gpt-oss-20b'
+      const langName = TARGET_NAMES[tgt] || `the language with code "${tgt}"`
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), 12000)
+      try {
+        const res = await fetch(`${base}/chat/completions`, {
+          method: 'POST',
+          signal: controller.signal,
+          headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model,
+            temperature: 0.2,
+            max_tokens: 2400,
+            messages: [
+              { role: 'system', content: `You are a translator for the Sabka Adhikar citizen platform. Translate each value into ${langName}. Respond ONLY with a JSON object mapping each numeric key to its translation. Keep placeholders like {n} unchanged, and keep brand names unchanged: Sabka Adhikar, Sahayak, Aadhaar, UIDAI, PM-KISAN, MGNREGA, Ayushman Bharat, PM Awas Yojana, CPGRAMS, PFMS, OTP, e-KYC, Google, Dashboard, Peer Connect.` },
+              { role: 'user', content: JSON.stringify(payload) },
+            ],
+          }),
+        })
+        if (res.ok) {
+          const data = await res.json()
+          const content = String(data?.choices?.[0]?.message?.content || data?.choices?.[0]?.message?.reasoning_content || '').trim()
+          const parsed = extractJson(content)
+          if (parsed) {
+            missingIdx.forEach((idx, j) => {
+              const value = parsed[j]
+              if (typeof value === 'string' && valid(texts[idx], value)) {
+                out[idx] = value.trim()
+                usedLlm = true
+              }
+            })
+          }
         }
-      }
-    } catch { /* fall through */ }
-    finally { clearTimeout(timer) }
-    return NextResponse.json({ translations: texts }, { headers: { 'Cache-Control': 'no-store' } })
+      } catch { /* fall through */ }
+      finally { clearTimeout(timer) }
+    }
+
+    // 3. Free MyMemory fallback for anything the first two sources missed.
+    let usedMyMemory = false
+    const still = texts.map((t, i) => (out[i] === t ? i : -1)).filter((i) => i >= 0)
+    if (still.length) {
+      const mm = await myMemoryTranslateMany(still.map((i) => texts[i]), tgt)
+      still.forEach((idx, j) => {
+        if (valid(texts[idx], mm[j]) && mm[j] !== texts[idx]) {
+          out[idx] = mm[j]
+          usedMyMemory = true
+        }
+      })
+    }
+
+    const provider = usedLlm ? 'groq' : usedMyMemory ? 'mymemory' : partial ? 'google' : 'none'
+    return NextResponse.json({ translations: out, provider }, { headers })
   }
 
   // Shape B: single text -> English

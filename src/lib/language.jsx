@@ -15,7 +15,7 @@ export function LanguageProvider({ children }) {
   useEffect(() => {
     try {
       const saved = localStorage.getItem('setu-lang')
-      if (saved && translations[saved]) {
+      if (saved && languageOptions.some((o) => o.code === saved)) {
         setLangState(saved)
         document.documentElement.lang = saved
         document.documentElement.classList.toggle('font-indic', saved !== 'en')
@@ -32,7 +32,7 @@ export function LanguageProvider({ children }) {
     } catch { }
   }
 
-  const t = translations[lang] || translations.en
+  const t = translations[lang] ? { ...translations.en, ...translations[lang] } : translations.en
 
   return (
     <LanguageContext.Provider value={{ lang, setLang, t }}>
