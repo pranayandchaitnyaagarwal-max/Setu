@@ -108,7 +108,10 @@ export async function POST(req) {
       const model = process.env.LLM_MODEL || 'openai/gpt-oss-20b'
       const langName = TARGET_NAMES[tgt] || `the language with code "${tgt}"`
       const totalChars = todo.reduce((n, k) => n + String(payload[k]).length, 0)
-      const maxTokens = Math.min(1800, Math.max(320, Math.ceil(totalChars * 1.8) + 120))
+      // gpt-oss models spend tokens on hidden reasoning before the JSON answer;
+      // leave enough room for both, and ask for light reasoning to keep it fast.
+      const isGptOss = /gpt-oss/i.test(model)
+      const maxTokens = Math.min(2000, Math.max(800, Math.ceil(totalChars * 2) + 300))
       for (let attempt = 1; todo.length && attempt <= 3; attempt++) {
         const controller = new AbortController()
         const timer = setTimeout(() => controller.abort(), 20000)
@@ -121,6 +124,7 @@ export async function POST(req) {
               model,
               temperature: 0.2,
               max_tokens: maxTokens,
+              ...(isGptOss ? { reasoning_effort: 'low' } : {}),
               messages: [
                 { role: 'system', content: `You are a translator for the Sabka Adhikar citizen platform. Translate each value into ${langName}. Respond ONLY with a JSON object mapping each numeric key to its translation. Keep placeholders like {n} unchanged, and keep brand names unchanged: Sabka Adhikar, Sahayak, Aadhaar, UIDAI, PM-KISAN, MGNREGA, Ayushman Bharat, PM Awas Yojana, CPGRAMS, PFMS, OTP, e-KYC, Google, Dashboard, Peer Connect.` },
                 { role: 'user', content: JSON.stringify(payload) },

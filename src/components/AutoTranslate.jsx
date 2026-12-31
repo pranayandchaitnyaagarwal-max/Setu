@@ -181,9 +181,9 @@ export default function AutoTranslate() {
         batch.forEach((text) => {
           const n = (tries.get(text) || 0) + 1
           tries.set(text, n)
-          if (n <= 4) {
+          if (n <= 8) {
             attempted.delete(text)
-            soonest = Math.min(soonest, 3000 * n)
+            soonest = Math.min(soonest, Math.min(15000, 3000 * n))
           }
         })
         flushing = false
